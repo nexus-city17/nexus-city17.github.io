@@ -14,7 +14,6 @@
   /* ===== Combine-фон: радиальное свечение + сканлайны + сетка ===== */
   #bgfx{position:fixed;inset:0;z-index:-2;pointer-events:none;
         background:
-          radial-gradient(circle at 50% -10%, rgba(255,123,41,.10), transparent 55%),
           radial-gradient(circle at 50% 120%, rgba(88,166,255,.08), transparent 55%),
           linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0/100% 38px,
           linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0/38px 100%;}
@@ -206,11 +205,7 @@
 <div class="wrap screen hidden" id="screen-auth" style="max-width:520px;">
   <div class="card" style="margin-top:6vh;">
     <img src="Combine_main_symbol (1).png" class="idlogo" alt="">
-    <h1 style="text-align:center;font-size:22px;border:none;padding:0;">ИДЕНТИФИКАЦИЯ ЛИЧНОСТИ</h1>
-    <div class="nexus" style="margin-top:14px;">
-      <span class="dot"></span>
-      <span>Для доступа к аттестации <b>НЕКСУС НАДЗОРА СИТИ-17</b> требует подтверждения личности.</span>
-    </div>
+    <h1 style="text-align:center;font-size:22px;border:none;padding:0;margin-bottom:14px;">ИДЕНТИФИКАЦИЯ ЛИЧНОСТИ</h1>
 
     <div class="field" id="f-cid">
       <label>CID-карта (только цифры)</label>
@@ -257,9 +252,8 @@
       Данные переданы в <b>НЕКСУС НАДЗОРА СИТИ-17</b>.<br>
       Ожидайте подтверждения оператора. Не закрывайте страницу.
     </p>
-    <div class="nexus" style="margin-top:14px;text-align:left;">
-      <span class="dot"></span>
-      <span>CID: <b id="waitCid"></b> · Имя: <b id="waitName"></b></span>
+    <div style="margin-top:12px;font-size:12px;color:#8b949e;">
+      CID: <b id="waitCid"></b> · Имя: <b id="waitName"></b>
     </div>
   </div>
 </div>
