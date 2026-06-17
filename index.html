@@ -128,6 +128,10 @@
   .field input:focus{outline:none;border-color:var(--combine);box-shadow:0 0 0 2px rgba(184,134,11,.25);}
   .field .err{color:var(--bad);font-size:12px;margin-top:5px;display:none;}
   .field.invalid .err{display:block;}
+  .field.invalid #err-banned{display:none;}
+  .field.banned #err-banned{display:block;}
+  .field.banned .err{display:none;}
+  .field.banned input{border-color:var(--bad);}
   .field.invalid input{border-color:var(--bad);}
   .idlogo{display:block;width:74px;height:74px;margin:0 auto 6px;}
 
@@ -216,6 +220,7 @@
       <label>Имя и фамилия (латиницей)</label>
       <input id="in-name" placeholder="Напр. John Freeman" autocomplete="off">
       <div class="err">Введите имя и фамилию на английском (например John Freeman).</div>
+      <div class="err" id="err-banned" style="display:none;">Использование имён членов антицивильного Сопротивления запрещено. Укажите своё имя.</div>
     </div>
 
     <div class="row" style="justify-content:flex-end;">
@@ -477,6 +482,24 @@ document.getElementById('agree').addEventListener('change', e=>{
 
 // ===== Идентификация =====
 let identity = {cid:'', name:''};
+// Запрещённые имена — члены антицивильного Сопротивления (Half-Life 2)
+const BANNED_NAMES = [
+  'gordon','freeman','gordon freeman',
+  'alyx','vance','alyx vance','eli','eli vance',
+  'barney','calhoun','barney calhoun',
+  'isaac','kleiner','isaac kleiner',
+  'judith','mossman','judith mossman',
+  'wallace','breen','wallace breen',
+  'arne','magnusson','dog','lamarr',
+  'odessa','cubbage','laszlo','griggs','sheckley',
+  'father','grigori','grigori','uriah'
+];
+function isBannedName(name){
+  const n = name.toLowerCase().trim().replace(/\s+/g,' ');
+  if(BANNED_NAMES.includes(n)) return true;
+  const parts = n.split(' ');
+  return parts.some(p=>BANNED_NAMES.includes(p));
+}
 function submitAuth(){
   const cidEl=document.getElementById('in-cid'), nameEl=document.getElementById('in-name');
   const fCid=document.getElementById('f-cid'), fName=document.getElementById('f-name');
@@ -486,7 +509,9 @@ function submitAuth(){
   // CID: только цифры, минимум 3
   if(!/^\d{3,9}$/.test(cid)){ fCid.classList.add('invalid'); ok=false; } else fCid.classList.remove('invalid');
   // Имя: латиница, минимум 2 слова
-  if(!/^[A-Za-z]+(?:[ '-][A-Za-z]+)+$/.test(name)){ fName.classList.add('invalid'); ok=false; } else fName.classList.remove('invalid');
+  fName.classList.remove('invalid','banned');
+  if(!/^[A-Za-z]+(?:[ '-][A-Za-z]+)+$/.test(name)){ fName.classList.add('invalid'); ok=false; }
+  else if(isBannedName(name)){ fName.classList.add('banned'); ok=false; }
   if(!ok){ sfx.bad(); return; }
 
   identity.cid = cid;
