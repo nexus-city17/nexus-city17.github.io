@@ -236,6 +236,8 @@
       </select>
     </div>
 
+    <div id="err-base" style="display:none;color:var(--bad);font-size:13px;margin-top:4px;text-align:center;"></div>
+
     <div class="row" style="justify-content:flex-end;">
       <button class="primary" onclick="submitAuth()">➡ Продолжить</button>
     </div>
@@ -750,11 +752,26 @@ function isBannedName(name){
   const n = name.toLowerCase().trim().replace(/\s+/g,' ');
   return BANNED_NAMES.includes(n);
 }
-function submitAuth(){
+// Проверка введённых данных по базе (Apps Script GET ?check=1)
+async function checkBaseRemote(cid, name, ident, rank){
+  try{
+    const u = APPROVAL.url + '?check=1'
+      + '&cid='   + encodeURIComponent(cid)
+      + '&name='  + encodeURIComponent(name)
+      + '&ident=' + encodeURIComponent(ident)
+      + '&rank='  + encodeURIComponent(rank);
+    const r = await fetch(u, {cache:'no-store'});
+    const j = await r.json();
+    return (j && j.result) ? j.result : 'error';
+  }catch(e){ return 'error'; }
+}
+
+async function submitAuth(){
   const cidEl=document.getElementById('in-cid'), nameEl=document.getElementById('in-name');
   const identEl=document.getElementById('in-ident');
   const fCid=document.getElementById('f-cid'), fName=document.getElementById('f-name');
   const fIdent=document.getElementById('f-ident');
+  const btn=document.querySelector('#screen-auth button.primary');
   const cid = cidEl.value.trim();
   const name = nameEl.value.trim().replace(/\s+/g,' ');
   const ident = identEl.value.trim().toUpperCase();
@@ -773,7 +790,28 @@ function submitAuth(){
   identity.name = name.replace(/\b\w/g, c=>c.toUpperCase());
   identity.ident = ident;
   identity.rank = document.getElementById('rank').value;
+
+  const errBase = document.getElementById('err-base');
+  errBase.style.display='none'; errBase.textContent='';
+
+  // Проверка по базе разрешённых сотрудников
   if(APPROVAL.enabled && APPROVAL.url){
+    if(btn){ btn.disabled=true; btn.textContent='Проверка…'; }
+    const res = await checkBaseRemote(identity.cid, identity.name, identity.ident, identity.rank);
+    if(btn){ btn.disabled=false; btn.textContent='➡ Продолжить'; }
+    const messages = {
+      no_cid:    '⛔ CID не зарегистрирован в базе. Обратитесь к оператору.',
+      bad_name:  '⛔ Имя не совпадает с данными по этому CID.',
+      bad_ident: '⛔ Идентификатор не совпадает с данными по этому CID.',
+      bad_rank:  '⛔ Указанный ранг не совпадает с данными по этому CID.',
+      error:     '⛔ Не удалось проверить данные. Повторите попытку.'
+    };
+    if(res !== 'ok'){
+      errBase.textContent = messages[res] || messages.error;
+      errBase.style.display='block';
+      sfx.bad();
+      return;
+    }
     requestAccess();                                  // ждём решения оператора
   }else{
     switchScreen('screen-auth','screen-intro', startIntroTimer);  // как раньше
