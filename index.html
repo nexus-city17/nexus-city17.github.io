@@ -151,8 +151,9 @@
                    box-shadow:0 0 8px var(--combine);transition:width .25s ease;}
 
   /* модалка подтверждения */
-  #confirmOverlay{position:fixed;inset:0;z-index:200;background:rgba(5,8,12,.7);backdrop-filter:blur(3px);
+  #confirmOverlay,#startOverlay{position:fixed;inset:0;z-index:200;background:rgba(5,8,12,.7);backdrop-filter:blur(3px);
                   display:flex;align-items:center;justify-content:center;animation:screenIn .25s ease both;}
+  #confirmOverlay.hidden,#startOverlay.hidden{display:none!important;}
   #confirmBox{background:var(--panel);border:1px solid var(--combine);border-radius:14px;padding:26px;
               max-width:420px;text-align:center;box-shadow:0 0 30px rgba(184,134,11,.25);}
   #confirmBox h3{margin:0 0 8px;color:var(--combine);font-size:19px;}
@@ -222,6 +223,16 @@
       <input id="in-name" placeholder="Напр. John Freeman" autocomplete="off">
       <div class="err">Введите имя и фамилию на английском (например John Freeman).</div>
       <div class="err" id="err-banned">Использование имён членов антицивильного Сопротивления запрещено. Укажите своё имя.</div>
+    </div>
+
+    <div class="field" id="f-rank">
+      <label>Ранг</label>
+      <select id="rank" style="width:100%;">
+        <option value="RCT" data-q="10" data-err="3" data-time="15">RCT — 3 ошибки / 15 сек</option>
+        <option value="PCU" data-q="10" data-err="2" data-time="10">PCU — 2 ошибки / 10 сек</option>
+        <option value="SU"  data-q="10" data-err="1" data-time="8">SU/OBS/OFC/INSP — 1 ошибка / 8 сек</option>
+        <option value="CMD" data-q="10" data-err="0" data-time="5">CMD — 0 ошибок / 5 сек</option>
+      </select>
     </div>
 
     <div class="row" style="justify-content:flex-end;">
@@ -295,16 +306,8 @@
       <span>Я ознакомлен(а) с правилами и соглашаюсь с тем, что при попытке списывания результаты будут аннулированы, а тест засчитан как непройденный.</span>
     </label>
 
-    <div class="row">
-      <label>Ранг:
-        <select id="rank">
-          <option value="RCT" data-q="10" data-err="3" data-time="15">RCT — 3 ошибки / 15 сек</option>
-          <option value="PCU" data-q="10" data-err="2" data-time="10">PCU — 2 ошибки / 10 сек</option>
-          <option value="SU"  data-q="10" data-err="1" data-time="8">SU/OBS/OFC/INSP — 1 ошибка / 8 сек</option>
-          <option value="CMD" data-q="10" data-err="0" data-time="5">CMD — 0 ошибок / 5 сек</option>
-        </select>
-      </label>
-      <button class="primary" id="startBtn" disabled onclick="startTest()">▶ Начать тест</button>
+    <div class="row" style="justify-content:flex-end;">
+      <button class="primary" id="startBtn" disabled onclick="confirmStart()">▶ Начать тест</button>
     </div>
   </div>
 </div>
@@ -347,6 +350,18 @@
 
 <!-- ===== ПЕЧАТНЫЙ БЛАНК (только при печати) ===== -->
 <div id="printArea"></div>
+
+<!-- ===== МОДАЛКА: ПОДТВЕРЖДЕНИЕ НАЧАЛА ТЕСТА ===== -->
+<div id="startOverlay" class="hidden">
+  <div id="confirmBox">
+    <h3>⚠ Начать тест?</h3>
+    <p style="font-size:14px;color:var(--txt);margin:0;">Вы полностью ознакомились с правилами?<br>После начала откроется полноэкранный режим и пойдёт отсчёт времени. Списывание будет фиксироваться.</p>
+    <div class="crow">
+      <button onclick="closeStart()">Ещё не прочитал</button>
+      <button class="primary" onclick="closeStart(); startTest();">Да, всё прочитал — начать</button>
+    </div>
+  </div>
+</div>
 
 <!-- ===== МОДАЛКА ПОДТВЕРЖДЕНИЯ ===== -->
 <div id="confirmOverlay" class="hidden">
@@ -709,6 +724,15 @@ function pick(i, val){
   current[i].user = val;
   document.getElementById('q'+i+'t').classList.toggle('sel', val===true);
   document.getElementById('q'+i+'f').classList.toggle('sel', val===false);
+}
+
+function confirmStart(){
+  if(document.getElementById('startBtn').disabled) return;
+  sfx.click();
+  document.getElementById('startOverlay').classList.remove('hidden');
+}
+function closeStart(){
+  document.getElementById('startOverlay').classList.add('hidden');
 }
 
 function confirmFinish(){
