@@ -225,13 +225,19 @@
       <div class="err" id="err-banned">Использование имён членов антицивильного Сопротивления запрещено. Укажите своё имя.</div>
     </div>
 
+    <div class="field" id="f-ident">
+      <label>Полный идентификатор</label>
+      <input id="in-ident" placeholder="Напр. CCA.C17.UNION.04321" autocomplete="off">
+      <div class="err">Введите ваш полный идентификатор.</div>
+    </div>
+
     <div class="field" id="f-rank">
-      <label>Ранг</label>
+      <label>Категория ранга</label>
       <select id="rank" style="width:100%;">
-        <option value="RCT" data-q="10" data-err="3" data-time="15">RCT — 3 ошибки / 15 сек</option>
-        <option value="PCU" data-q="10" data-err="2" data-time="10">PCU — 2 ошибки / 10 сек</option>
-        <option value="SU"  data-q="10" data-err="1" data-time="8">SU/OBS/OFC/INSP — 1 ошибка / 8 сек</option>
-        <option value="CMD" data-q="10" data-err="0" data-time="5">CMD — 0 ошибок / 5 сек</option>
+        <option value="RCT" data-q="10" data-err="3" data-time="15">RCT</option>
+        <option value="PCU" data-q="10" data-err="2" data-time="10">PCU</option>
+        <option value="SU"  data-q="10" data-err="1" data-time="8">SU/OBS/OFC/INSP</option>
+        <option value="CMD" data-q="10" data-err="0" data-time="5">CMD</option>
       </select>
     </div>
 
@@ -557,7 +563,8 @@ function requestAccess(){
   document.getElementById('waitCid').textContent = identity.cid;
   document.getElementById('waitName').textContent = identity.name;
   approvalSend({ type:'request', token:approvalToken, cid:identity.cid,
-                 name:identity.name, time:new Date().toLocaleString('ru-RU') });
+                 name:identity.name, ident:identity.ident, rank:identity.rank,
+                 time:new Date().toLocaleString('ru-RU') });
   switchScreen('screen-auth','screen-wait', startApprovalPoll);
 }
 function startApprovalPoll(){
@@ -592,7 +599,7 @@ function sendResult(){
                            : 'НЕ СДАН — превышен лимит ошибок';
   approvalSend({
     type:'result', token:approvalToken,
-    cid:identity.cid, name:identity.name, rank:r.rank,
+    cid:identity.cid, name:identity.name, ident:identity.ident, rank:r.rank,
     verdict, score:r.correct+'/'+r.total, wrong:r.wrong, limit:r.limit,
     unanswered:r.unanswered, spent:fmt(r.spent),
     cheated: r.cheated ? ('да ('+r.cheatReason+')') : 'нет',
@@ -602,7 +609,7 @@ function sendResult(){
 }
 
 // ===== Идентификация =====
-let identity = {cid:'', name:''};
+let identity = {cid:'', name:'', ident:'', rank:''};
 // Запрещённые имена — члены антицивильного Сопротивления (Half-Life 2)
 const BANNED_NAMES = [
   'gordon','freeman','gordon freeman',
@@ -623,12 +630,17 @@ function isBannedName(name){
 }
 function submitAuth(){
   const cidEl=document.getElementById('in-cid'), nameEl=document.getElementById('in-name');
+  const identEl=document.getElementById('in-ident');
   const fCid=document.getElementById('f-cid'), fName=document.getElementById('f-name');
+  const fIdent=document.getElementById('f-ident');
   const cid = cidEl.value.trim();
   const name = nameEl.value.trim().replace(/\s+/g,' ');
+  const ident = identEl.value.trim().replace(/\s+/g,' ');
   let ok=true;
   // CID: только цифры, минимум 3
   if(!/^\d{3,9}$/.test(cid)){ fCid.classList.add('invalid'); ok=false; } else fCid.classList.remove('invalid');
+  // Идентификатор: не пустой, минимум 3 символа
+  if(ident.length < 3){ fIdent.classList.add('invalid'); ok=false; } else fIdent.classList.remove('invalid');
   // Имя: латиница, минимум 2 слова
   fName.classList.remove('invalid','banned');
   if(!/^[A-Za-z]+(?:[ '-][A-Za-z]+)+$/.test(name)){ fName.classList.add('invalid'); ok=false; }
@@ -637,6 +649,8 @@ function submitAuth(){
 
   identity.cid = cid;
   identity.name = name.replace(/\b\w/g, c=>c.toUpperCase());
+  identity.ident = ident;
+  identity.rank = document.getElementById('rank').value;
   if(APPROVAL.enabled && APPROVAL.url){
     requestAccess();                                  // ждём решения оператора
   }else{
@@ -803,6 +817,7 @@ function showCert(){
     <table>
       <tr><td>Имя сотрудника</td><td>${identity.name}</td></tr>
       <tr><td>CID-карта</td><td>${identity.cid}</td></tr>
+      <tr><td>Идентификатор</td><td>${identity.ident}</td></tr>
       <tr><td>Ранг</td><td>${r.rank}</td></tr>
       <tr><td>Правильных ответов</td><td>${r.correct} из ${r.total}</td></tr>
       <tr><td>Ошибок</td><td>${r.wrong}</td></tr>
@@ -838,6 +853,7 @@ function buildPrintArea(r, v, reason){
     <table>
       <tr><td>Имя сотрудника</td><td>${identity.name}</td></tr>
       <tr><td>CID-карта</td><td>${identity.cid}</td></tr>
+      <tr><td>Идентификатор</td><td>${identity.ident}</td></tr>
       <tr><td>Ранг</td><td>${r.rank}</td></tr>
       <tr><td>Правильных ответов</td><td>${r.correct} из ${r.total}</td></tr>
       <tr><td>Ошибок</td><td>${r.wrong} (лимит: ${r.limit})</td></tr>
