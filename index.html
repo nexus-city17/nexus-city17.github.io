@@ -190,7 +190,6 @@
 <div id="bgfx"></div>
 <div id="scan"></div>
 
-<!-- ===== ЭКРАН ЗАГРУЗКИ ===== -->
 <div id="loader">
   <img src="Combine_main_symbol (1).png" alt="" class="loader-logo">
   <div class="loader-title">НЕКСУС НАДЗОРА · СИТИ-17</div>
@@ -201,7 +200,6 @@
   <img src="Combine_main_symbol (1).png" alt="" aria-hidden="true">
 </div>
 
-<!-- ===== ЭКРАН 0: ИДЕНТИФИКАЦИЯ ===== -->
 <div class="wrap screen hidden" id="screen-auth" style="max-width:520px;">
   <div class="card" style="margin-top:6vh;">
     <img src="Combine_main_symbol (1).png" class="idlogo" alt="">
@@ -244,7 +242,6 @@
   </div>
 </div>
 
-<!-- ===== ЭКРАН 0.5: ОЖИДАНИЕ ПОДТВЕРЖДЕНИЯ ===== -->
 <div class="wrap screen hidden" id="screen-wait" style="max-width:520px;">
   <div class="card" style="margin-top:8vh;text-align:center;">
     <img src="Combine_main_symbol (1).png" class="idlogo" alt="">
@@ -260,7 +257,6 @@
   </div>
 </div>
 
-<!-- ===== ЭКРАН 0.6: ОТКАЗ ===== -->
 <div class="wrap screen hidden" id="screen-deny" style="max-width:520px;">
   <div class="card" style="margin-top:8vh;text-align:center;">
     <img src="Combine_main_symbol (1).png" class="idlogo" alt="">
@@ -269,10 +265,13 @@
       Оператор <b>НЕКСУСА НАДЗОРА СИТИ-17</b> отклонил ваш запрос на прохождение аттестации.<br>
       Обратитесь к вышестоящему сотруднику.
     </p>
+    <div id="denyReload" style="display:none;color:var(--combine);font-size:13px;margin-top:10px;">⟳ Страница будет перезагружена…</div>
+    <div class="row" style="justify-content:center;margin-top:16px;">
+      <button class="primary" onclick="reloadSoon('denyReload')">➡ Продолжить</button>
+    </div>
   </div>
 </div>
 
-<!-- ===== ЭКРАН 1: ПРЕВЬЮ + ПРАВИЛА ===== -->
 <div class="wrap screen hidden" id="screen-intro">
   <h1>
     <img src="Combine_main_symbol (1).png" class="combine-logo" style="width:30px;height:30px;margin-right:8px;" alt="">Тест на проверку знаний (10-103)
@@ -316,10 +315,9 @@
   </div>
 </div>
 
-<!-- ===== ЭКРАН 2: ТЕСТ ===== -->
 <div class="hidden screen" id="screen-test">
 
-  <!-- закреплённая шапка -->
+  
   <div class="topbar">
     <div class="tline">
       <h1 style="border:none;padding:0;font-size:20px;margin:0;display:flex;align-items:center;gap:8px;">
@@ -335,7 +333,7 @@
     <div id="quiz"></div>
   </div>
 
-  <!-- закреплённая нижняя панель -->
+  
   <div class="bottombar">
     <div class="bline">
       <div class="bres" id="bres" style="color:#8b949e;">Ответьте на вопросы и нажмите «Завершить тест».</div>
@@ -344,7 +342,6 @@
   </div>
 </div>
 
-<!-- ===== ЭКРАН 2.5: ТЕСТ ЗАВЕРШЁН ===== -->
 <div class="wrap screen hidden" id="screen-done" style="max-width:520px;">
   <div class="card" style="margin-top:10vh;text-align:center;">
     <img src="Combine_main_symbol (1).png" class="idlogo" alt="">
@@ -356,18 +353,17 @@
   </div>
 </div>
 
-<!-- ===== ЭКРАН 3: СЕРТИФИКАТ / ИТОГ ===== -->
 <div class="wrap hidden screen" id="screen-cert">
   <div class="cert" id="certBody"></div>
-  <div class="row" style="justify-content:center;margin:18px 0 40px;">
-    <button class="primary" onclick="window.print()">🖨 Печать итога</button>
+  <div id="certReload" style="display:none;color:var(--combine);font-size:13px;text-align:center;margin-top:14px;">⟳ Страница будет перезагружена…</div>
+  <div class="row" style="justify-content:center;margin:18px 0 40px;gap:12px;">
+    <button onclick="window.print()">🖨 Печать итога</button>
+    <button class="primary" onclick="reloadSoon('certReload')">➡ Продолжить</button>
   </div>
 </div>
 
-<!-- ===== ПЕЧАТНЫЙ БЛАНК (только при печати) ===== -->
 <div id="printArea"></div>
 
-<!-- ===== МОДАЛКА: ПОДТВЕРЖДЕНИЕ НАЧАЛА ТЕСТА ===== -->
 <div id="startOverlay" class="hidden">
   <div id="confirmBox">
     <h3>⚠ Начать тест?</h3>
@@ -379,7 +375,6 @@
   </div>
 </div>
 
-<!-- ===== МОДАЛКА ПОДТВЕРЖДЕНИЯ ===== -->
 <div id="confirmOverlay" class="hidden">
   <div id="confirmBox">
     <h3>⚠ Завершить тест?</h3>
@@ -391,754 +386,6 @@
   </div>
 </div>
 
-<script>
-const BANK = [
-  // Тен-коды
-  {t:"10-103 — это обозначение дефектного юнита / гражданина / боевой единицы.", a:true},
-  {t:"10-4 означает «Вас понял / так точно».", a:true},
-  {t:"10-2 означает «Никак нет / отрицательно».", a:true},
-  {t:"10-20 — это запрос местоположения.", a:true},
-  {t:"10-15 означает «Нарушитель задержан».", a:true},
-  {t:"10-97 означает «Прибыл на место».", a:true},
-  {t:"10-8 означает «Поступил на службу».", a:true},
-  {t:"10-7 означает «Ушёл со службы».", a:true},
-  {t:"11-99 — это запрос о помощи, сотрудник ранен.", a:true},
-  {t:"10-0 означает «Конец связи».", a:true},
-  {t:"10-9 означает «Повторите / повторяю».", a:true},
-  {t:"10-22 означает «Отменить / отмена».", a:true},
-  {t:"10-44 означает «Под обстрелом противника».", a:true},
-  {t:"10-98 означает «Поручение выполнено».", a:true},
-  {t:"10-103 означает «Прибыл на место».", a:false},
-  {t:"10-4 означает «Никак нет / отрицательно».", a:false},
-  {t:"10-20 означает «Ушёл со службы».", a:false},
-  {t:"11-99 означает «Конец связи».", a:false},
-  {t:"10-15 означает «Запрос местоположения».", a:false},
-  {t:"10-2 означает «Вас понял / так точно».", a:false},
-  {t:"10-19 — это возвращение в Нексус / Цитадель.", a:true},
-  {t:"10-39 — это запрос на оцепление места происшествия.", a:true},
-  // Статус-коды
-  {t:"КОД 1 (RED) — выносить приговор по усмотрению, тревога.", a:true},
-  {t:"КОД 2 (ORANGE) — оружие в руках, приготовиться к сдерживанию.", a:true},
-  {t:"КОД 3 (YELLOW) — опасность не подтверждена, ожидайте.", a:true},
-  {t:"КОД 4 (GREEN) — ситуация под контролем, отбой тревоге.", a:true},
-  {t:"КОД 100 означает «Всё чисто».", a:true},
-  {t:"КОД 12 — начать / вернуться к патрулированию.", a:true},
-  {t:"КОД 77 — возможно засада.", a:true},
-  {t:"КОД 5 — ведётся слежка.", a:true},
-  {t:"КОД 4N — подкрепления не требуются, доказательств преступления не найдено.", a:true},
-  {t:"КОД 1 (RED) означает «Ситуация под контролем, отбой тревоге».", a:false},
-  {t:"КОД 4 (GREEN) означает «Тревога, выносить приговор по усмотрению».", a:false},
-  {t:"КОД 100 означает «Возможно засада».", a:false},
-  {t:"КОД 3 (YELLOW) означает «Оружие в руках, приготовиться к сдерживанию».", a:false},
-  // Прочие коды
-  {t:"Код 187 — убийство.", a:true},
-  {t:"Код 211 — ограбление.", a:true},
-  {t:"Код 404 — нарушитель.", a:true},
-  {t:"Код 415 — нарушение общественного порядка.", a:true},
-  {t:"Код 505 — объект вооружён огнестрельным оружием.", a:true},
-  {t:"Код 505S — выстрелы.", a:true},
-  {t:"Код 594 — вандализм.", a:true},
-  {t:"Код 647Е — повстанцы, Сопротивление.", a:true},
-  {t:"Код 996 — взрыв.", a:true},
-  {t:"Код 996T — угроза взрыва.", a:true},
-  {t:"Код 390 — пьяница.", a:true},
-  {t:"Код 904 — самоубийство.", a:true},
-  {t:"Код 187 означает «Ограбление».", a:false},
-  {t:"Код 404 означает «Убийство».", a:false},
-  {t:"Код 996 означает «Самоубийство».", a:false},
-  {t:"Код 211 означает «Вандализм».", a:false},
-  // Командные слова / протоколы
-  {t:"ИЗОЛИРОВАТЬ — задержать, доставить в карцер.", a:true},
-  {t:"ОКРУЖИТЬ — окружить цель.", a:true},
-  {t:"УСМИРИТЬ — подавить, заставить подчиняться.", a:true},
-  {t:"СТЕРИЛИЗОВАТЬ — промыть мозг и подменить память, очистив её.", a:true},
-  {t:"МЕЧ — уничтожить, агрессивное нападение.", a:true},
-  {t:"ЩИТ — защита определённой позиции, человека.", a:true},
-  {t:"ЗАДЕРЖАТЬ — задержать цель, без ликвидации.", a:true},
-  {t:"ОТСЕЧЬ — произвести ампутацию (ликвидацию) цели.", a:true},
-  {t:"ОБНУЛИТЬ — уничтожить всеми возможными способами; ампутировать.", a:true},
-  {t:"ПОЛНОЧЬ — во время боя полное радиомолчание.", a:true},
-  {t:"ДОПРОСИТЬ — произвести допрос.", a:true},
-  {t:"ОГЛАСИТЬ — придать приговор огласке, объявить о приговоре общественности.", a:true},
-  {t:"ИСПОЛНИТЬ — привести приговор в исполнение.", a:true},
-  {t:"МЕЧ означает «Защита определённой позиции».", a:false},
-  {t:"ЩИТ означает «Уничтожить цель, агрессивное нападение».", a:false},
-  {t:"СТЕРИЛИЗОВАТЬ означает «Задержать цель без ликвидации».", a:false},
-  {t:"ОТСЕЧЬ означает «Начать патрулирование».", a:false},
-  // Коды и устав
-  {t:"При активации любого кода должна быть указана причина в системном окне.", a:true},
-  {t:"Максимально разрешённая длительность Красного кода — 24 минуты реального времени.", a:true},
-  {t:"Максимально разрешённая длительность Жёлтого кода — 10 минут реального времени.", a:true},
-  {t:"Во время военного положения (КК) жители города должны укрыться в помещении в течение 1 минуты.", a:true},
-  {t:"При желтом коде нужно проследовать в свою недвижимость и не покидать её.", a:true},
-  {t:"Во время комендантского часа по улицам могут гулять только лоялисты и глава ГСР.", a:true},
-  {t:"Обыскивать жилые помещения без причины можно только во время жёлтого кода.", a:true},
-  {t:"Грабить в Анти-НЛР зоне во время Красного кода разрешено.", a:false},
-  {t:"Максимально разрешённая длительность Жёлтого кода — 24 минуты.", a:false},
-  {t:"Во время комендантского часа по улицам может гулять любой гражданский.", a:false},
-  {t:"PCU 01 может дать приказ на ампутацию юнита младшего по званию.", a:false},
-  {t:"Вы можете оскорблять сотрудников ГО младших по званию, если устав не запрещает.", a:false},
-];
-
-// ===== Дополнительные БАЗОВЫЕ утверждения (для всех рангов) =====
-const BANK_EXTRA = [
-  // Тен-коды и связь
-  {t:"10-1 означает «Плохой приём / связь прерывается».", a:true},
-  {t:"10-3 означает «Прекратить передачу / молчание в эфире».", a:true},
-  {t:"10-6 означает «Занят, не беспокоить».", a:true},
-  {t:"10-23 означает «Прибыл на указанное место и ожидаю».", a:true},
-  {t:"10-32 означает «Человек с оружием».", a:true},
-  {t:"10-78 — это запрос на подкрепление.", a:true},
-  {t:"10-99 означает «Сотрудник в опасности, требуется немедленная помощь».", a:true},
-  {t:"10-6 означает «Прибыл на место».", a:false},
-  {t:"10-78 означает «Конец связи».", a:false},
-  {t:"10-32 означает «Всё чисто, можно расходиться».", a:false},
-  {t:"10-3 означает «Повторите сообщение».", a:false},
-
-  // Статус-коды и обстановка
-  {t:"КОД 6 — ведётся преследование цели.", a:true},
-  {t:"КОД 0 означает «Особо опасная цель, действовать с предельной осторожностью».", a:true},
-  {t:"КОД 8 — требуется медицинская помощь / эвакуация раненого.", a:true},
-  {t:"КОД 2 (ORANGE) означает «Полный отбой, угрозы нет».", a:false},
-  {t:"КОД 77 означает «Подкрепление не требуется».", a:false},
-  {t:"КОД 12 означает «Засада подтверждена».", a:false},
-
-  // Прочие коды (преступления)
-  {t:"Код 240 — нападение / нанесение телесных повреждений.", a:true},
-  {t:"Код 459 — взлом и проникновение.", a:true},
-  {t:"Код 480 — наезд транспортом и бегство с места.", a:true},
-  {t:"Код 488 — мелкая кража.", a:true},
-  {t:"Код 487 — крупная кража.", a:true},
-  {t:"Код 240 означает «Вандализм».", a:false},
-  {t:"Код 459 означает «Самоубийство».", a:false},
-  {t:"Код 488 означает «Убийство».", a:false},
-
-  // Командные слова
-  {t:"КОНВОЙ — сопровождение цели или груза под охраной.", a:true},
-  {t:"РАССЕЯТЬ — разогнать скопление гражданских.", a:true},
-  {t:"ПЕРЕХВАТ — остановить и задержать движущуюся цель.", a:true},
-  {t:"ОТБОЙ — прекратить текущие действия и вернуться к обычной службе.", a:true},
-  {t:"КОНВОЙ означает «Уничтожить цель всеми способами».", a:false},
-  {t:"РАССЕЯТЬ означает «Защитить определённую позицию».", a:false},
-  {t:"ОТБОЙ означает «Начать агрессивное нападение».", a:false},
-
-  // Коды города (КЧ/ЖК/КК)
-  {t:"Жёлтый код (ЖК) — повышенная готовность, усиленное патрулирование.", a:true},
-  {t:"Красный код (КК) — военное положение, гражданским запрещено покидать укрытия.", a:true},
-  {t:"Комендантский час (КЧ) ограничивает передвижение гражданских по городу.", a:true},
-  {t:"Во время Красного кода ГО действует в режиме боевой готовности.", a:true},
-  {t:"Жёлтый код означает полное военное положение с правом ликвидации.", a:false},
-  {t:"Во время комендантского часа гражданские могут свободно гулять по городу.", a:false},
-
-  // Экипировка и расшифровка имени
-  {t:"Идентификатор юнита содержит обозначение дивизии, подразделения и ранга.", a:true},
-  {t:"В обозначении C9.MPF.RCT часть «MPF» указывает на принадлежность к Гражданской Обороне (Civil Protection / MPF).", a:true},
-  {t:"Часть «RCT» в идентификаторе обозначает ранг (рекрут).", a:true},
-  {t:"Юнит ГО обязан иметь при себе средства связи (рацию) на службе.", a:true},
-  {t:"Расшифровка идентификатора сотрудника не имеет значения и может быть любой.", a:false},
-  {t:"Юниту ГО разрешено выходить на службу без выданной экипировки.", a:false},
-
-  // Полномочия и устав (общее)
-  {t:"Юнит ГО обязан выполнять приказы вышестоящего по званию, если они не противоречат уставу.", a:true},
-  {t:"Применение силы должно быть соразмерно угрозе и ситуации.", a:true},
-  {t:"При активации кода сотрудник обязан указать причину.", a:true},
-  {t:"Юнит ГО может игнорировать прямой приказ вышестоящего без причины.", a:false},
-  {t:"Сотрудник ГО вправе применять оружие к любому гражданскому без основания.", a:false},
-];
-
-// ===== СЛОЖНЫЕ утверждения (для SU/OBS/OFC/INSP и CMD) =====
-const BANK_HARD = [
-  // Ситуации с уровнями наказаний
-  {t:"Гражданин повторно нарушил комендантский час после устного предупреждения — это основание для применения повышенного уровня наказания, а не немедленной ликвидации.", a:true},
-  {t:"Если гражданин оказывает вооружённое сопротивление при задержании (Код 505), допустимо применение КОДА 1 (RED) с приговором по усмотрению.", a:true},
-  {t:"При обнаружении члена Сопротивления (Код 647E) с оружием уместно объявить КОД 2 (ORANGE) и приготовиться к сдерживанию.", a:true},
-  {t:"Командное слово «ОБНУЛИТЬ» применимо к гражданину, лишь устно оскорбившему сотрудника ГО без иных нарушений.", a:false},
-  {t:"За первое мелкое нарушение (например, Код 415) сразу назначается высший уровень наказания — ампутация.", a:false},
-  {t:"Если цель безоружна и не сопротивляется, приказ «МЕЧ» (уничтожить) является соразмерной мерой.", a:false},
-
-  // Комбинации кодов
-  {t:"Последовательность «10-32, КОД 505, запрос 10-78» означает: человек с оружием, цель вооружена огнестрелом, требуется подкрепление.", a:true},
-  {t:"Передача «10-15» после «ПЕРЕХВАТ» логична: цель перехвачена и нарушитель задержан.", a:true},
-  {t:"Сообщение «11-99 + 10-99» означает, что сотрудник ранен и ему требуется немедленная помощь.", a:true},
-  {t:"Связка «КОД 4 (GREEN) + 10-103» означает, что обнаружен дефектный юнит при сохранении тревоги.", a:false},
-  {t:"Передача «10-7, затем 10-8» в течение одной минуты означает, что сотрудник прибыл на место происшествия.", a:false},
-
-  // Полномочия по рангам
-  {t:"Юнит ранга SU вправе отдавать приказы рекрутам (RCT) и PCU в рамках своих полномочий.", a:true},
-  {t:"OFC (офицер) обладает более широкими полномочиями по принятию решений на месте, чем RCT.", a:true},
-  {t:"INSP отвечает за надзор и проверку действий подчинённых юнитов.", a:true},
-  {t:"PCU вправе единолично санкционировать ампутацию вышестоящего по званию юнита.", a:false},
-  {t:"Рекрут (RCT) имеет те же полномочия по вынесению приговора, что и CMD.", a:false},
-
-  // Устав, пункты 4 и 5, особые предписания
-  {t:"Согласно уставу, юнит ГО обязан сохранять субординацию и не вступать в личные конфликты с сослуживцами.", a:true},
-  {t:"Особые предписания требуют от юнита докладывать о подозрительной активности вышестоящему.", a:true},
-  {t:"Превышение полномочий и неоправданное насилие являются нарушением устава ГО.", a:true},
-  {t:"Устав разрешает юниту самовольно покидать пост, если ему стало скучно.", a:false},
-  {t:"Личная неприязнь — достаточное основание для назначения наказания гражданину по уставу.", a:false},
-
-  // CMD: протоколы СЧОПА / проверка на дефектность
-  {t:"Протоколы Сверхчеловеческого отдела (СЧОПА) находятся в ведении командного состава (CMD).", a:true},
-  {t:"При проверке на дефектность (10-103) разрешено задавать не более десяти вопросов и только по утверждённым темам.", a:true},
-  {t:"Вопросы при проверке на дефектность должны касаться полномочий, кодов, экипировки, расшифровки имени и устава.", a:true},
-  {t:"При проверке на дефектность разрешено задавать неограниченное число вопросов на любые темы.", a:false},
-  {t:"Выдачу протоколов СЧОПА может производить любой рекрут по своему усмотрению.", a:false},
-  {t:"Проверку на дефектность допустимо проводить с применением вопросов на личную жизнь проверяемого.", a:false},
-];
-
-// Разметка уровня: базовые доступны всем, сложные — только при data-hard=1
-BANK.forEach(q=> q.lvl='base');
-BANK_EXTRA.forEach(q=> q.lvl='base');
-BANK_HARD.forEach(q=> q.lvl='hard');
-const BANK_ALL = [...BANK, ...BANK_EXTRA, ...BANK_HARD];
-
-let current = [];
-let testActive = false;
-let cheated = false;
-let cheatReason = "";
-let result = null; // итог теста для сертификата
-let introTime = false; // время на правила истекло
-
-const INTRO_LIMIT = 10*60; // 10 минут на ознакомление
-const TEST_LIMIT  = 10*60; // лимит по умолчанию (RCT); для остальных — из data-testlimit
-let curTestLimit = TEST_LIMIT; // фактический лимит теста для выбранного ранга
-let introTimerId=null, testTimerId=null;
-let testStartMs=0;
-
-function fmt(s){ const m=Math.floor(s/60); const ss=s%60; return m+':'+String(ss).padStart(2,'0'); }
-
-function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
-
-/* ===== Звук в стиле Combine-интерфейса (WebAudio, без файлов) ===== */
-let actx=null;
-function beep(freq=440, dur=.09, type='square', vol=.05){
-  try{
-    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
-    const o=actx.createOscillator(), g=actx.createGain();
-    o.type=type; o.frequency.value=freq;
-    o.connect(g); g.connect(actx.destination);
-    g.gain.setValueAtTime(vol, actx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+dur);
-    o.start(); o.stop(actx.currentTime+dur);
-  }catch(e){}
-}
-const sfx = {
-  click: ()=>beep(620,.05,'square',.04),
-  ok:    ()=>{beep(660,.07);setTimeout(()=>beep(990,.1),70);},
-  bad:   ()=>{beep(200,.18,'sawtooth',.06);},
-  trans: ()=>{beep(420,.06,'triangle',.04);setTimeout(()=>beep(560,.07,'triangle',.04),60);}
-};
-
-/* ===== Плавный переход между экранами ===== */
-function switchScreen(fromId, toId, after){
-  sfx.trans();
-  const from=document.getElementById(fromId), to=document.getElementById(toId);
-  if(from && !from.classList.contains('hidden')){
-    from.classList.add('out');
-    setTimeout(()=>{
-      from.classList.add('hidden'); from.classList.remove('out');
-      to.classList.remove('hidden');
-      to.classList.remove('screen'); void to.offsetWidth; to.classList.add('screen'); // рестарт анимации
-      window.scrollTo(0,0);
-      if(after) after();
-    },350);
-  } else {
-    to.classList.remove('hidden');
-    to.classList.remove('screen'); void to.offsetWidth; to.classList.add('screen');
-    window.scrollTo(0,0);
-    if(after) after();
-  }
-}
-
-document.getElementById('agree').addEventListener('change', e=>{
-  document.getElementById('startBtn').disabled = !e.target.checked || introTime;
-});
-
-// ===== Подтверждение доступа оператором (Google Apps Script) =====
-const APPROVAL = {
-  enabled: true,                  // ← включено
-  url: 'https://script.google.com/macros/s/AKfycbw7Zds-9chUshs41afD9sztEV0NU3W8hMPOe8U420KVYek1Gi_ice3107WYxt5oEoux/exec',
-  pollMs: 4000,                   // как часто проверять статус
-  timeoutMs: 5 * 60 * 1000        // сколько ждать решения (5 мин), потом отказ
-};
-let approvalToken = '';           // id текущей заявки
-let approvalPollId = null, approvalDeadline = 0;
-
-// Отправка данных в Apps Script (no-cors: ответ не читаем, только пишем)
-function approvalSend(payload){
-  return fetch(APPROVAL.url, {
-    method:'POST', mode:'no-cors',
-    headers:{'Content-Type':'text/plain;charset=utf-8'},
-    body: JSON.stringify(payload)
-  }).catch(()=>{});
-}
-// Запрос статуса заявки (GET ?token=...): вернёт {status:'pending|ok|no'}
-async function approvalCheck(token){
-  try{
-    const r = await fetch(APPROVAL.url+'?token='+encodeURIComponent(token), {cache:'no-store'});
-    const j = await r.json();
-    return (j && j.status) ? j.status : 'pending';
-  }catch(e){ return 'pending'; }
-}
-
-function requestAccess(){
-  approvalToken = (Date.now().toString(36)+Math.random().toString(36).slice(2,8)).toUpperCase();
-  document.getElementById('waitCid').textContent = identity.cid;
-  document.getElementById('waitName').textContent = identity.name;
-  approvalSend({ type:'request', token:approvalToken, cid:identity.cid,
-                 name:identity.name, ident:identity.ident, rank:identity.rank,
-                 time:new Date().toLocaleString('ru-RU') });
-  switchScreen('screen-auth','screen-wait', startApprovalPoll);
-}
-function startApprovalPoll(){
-  approvalDeadline = Date.now() + APPROVAL.timeoutMs;
-  const tick = async ()=>{
-    if(Date.now() > approvalDeadline){
-      clearInterval(approvalPollId);
-      document.getElementById('waitMsg').innerHTML = 'Время ожидания истекло. Запрос не подтверждён.';
-      switchScreen('screen-wait','screen-deny');
-      return;
-    }
-    const st = await approvalCheck(approvalToken);
-    if(st==='ok'){
-      clearInterval(approvalPollId);
-      switchScreen('screen-wait','screen-intro', startIntroTimer);
-    }else if(st==='no'){
-      clearInterval(approvalPollId);
-      switchScreen('screen-wait','screen-deny');
-    }
-  };
-  approvalPollId = setInterval(tick, APPROVAL.pollMs);
-  tick();
-}
-
-// Автоотправка итога теста оператору
-function sendResult(){
-  if(!APPROVAL.enabled || !APPROVAL.url || !result) return;
-  const r = result;
-  const verdict = r.cheated ? 'НЕ СДАН — аннулирован (списывание)'
-               : r.timeout ? 'НЕ СДАН — время истекло'
-               : r.pass    ? 'СДАН'
-                           : 'НЕ СДАН — превышен лимит ошибок';
-  approvalSend({
-    type:'result', token:approvalToken,
-    cid:identity.cid, name:identity.name, ident:identity.ident, rank:r.rank,
-    pass: r.pass ? '1' : '0',
-    verdict, score:r.correct+'/'+r.total, wrong:r.wrong, limit:r.limit,
-    unanswered:r.unanswered, spent:fmt(r.spent),
-    cheated: r.cheated ? ('да ('+r.cheatReason+')') : 'нет',
-    timeout: r.timeout ? 'да' : 'нет',
-    date:r.date
-  });
-}
-
-// ===== Идентификация =====
-let identity = {cid:'', name:'', ident:'', rank:''};
-// Запрещённые ПОЛНЫЕ имена — члены антицивильного Сопротивления (Half-Life 2).
-// Блокируется только точное совпадение всего имени, не отдельных слов.
-const BANNED_NAMES = [
-  'gordon freeman',
-  'alyx vance',
-  'eli vance',
-  'barney calhoun',
-  'isaac kleiner',
-  'judith mossman',
-  'wallace breen',
-  'arne magnusson',
-  'odessa cubbage',
-  'father grigori'
-];
-function isBannedName(name){
-  const n = name.toLowerCase().trim().replace(/\s+/g,' ');
-  return BANNED_NAMES.includes(n);
-}
-// Проверка введённых данных по базе (Apps Script GET ?check=1)
-async function checkBaseRemote(cid, name, ident, rank){
-  try{
-    const u = APPROVAL.url + '?check=1'
-      + '&cid='   + encodeURIComponent(cid)
-      + '&name='  + encodeURIComponent(name)
-      + '&ident=' + encodeURIComponent(ident)
-      + '&rank='  + encodeURIComponent(rank);
-    const r = await fetch(u, {cache:'no-store'});
-    const j = await r.json();
-    return (j && j.result) ? j.result : 'error';
-  }catch(e){ return 'error'; }
-}
-
-async function submitAuth(){
-  const cidEl=document.getElementById('in-cid'), nameEl=document.getElementById('in-name');
-  const identEl=document.getElementById('in-ident');
-  const fCid=document.getElementById('f-cid'), fName=document.getElementById('f-name');
-  const fIdent=document.getElementById('f-ident');
-  const btn=document.querySelector('#screen-auth button.primary');
-  const cid = cidEl.value.trim();
-  const name = nameEl.value.trim().replace(/\s+/g,' ');
-  const ident = identEl.value.trim().toUpperCase();
-  let ok=true;
-  // CID: только цифры, минимум 3
-  if(!/^\d{3,9}$/.test(cid)){ fCid.classList.add('invalid'); ok=false; } else fCid.classList.remove('invalid');
-  // Идентификатор: сегменты из букв/цифр через точку, напр. C9.MPF.RCT или C2.MPF.PCU.02
-  if(!/^[A-Z0-9]+(?:\.[A-Z0-9]+){2,4}$/.test(ident)){ fIdent.classList.add('invalid'); ok=false; } else fIdent.classList.remove('invalid');
-  // Имя: латиница, минимум 2 слова
-  fName.classList.remove('invalid','banned');
-  if(!/^[A-Za-z]+(?:[ '-][A-Za-z]+)+$/.test(name)){ fName.classList.add('invalid'); ok=false; }
-  else if(isBannedName(name)){ fName.classList.add('banned'); ok=false; }
-  if(!ok){ sfx.bad(); return; }
-
-  identity.cid = cid;
-  identity.name = name.replace(/\b\w/g, c=>c.toUpperCase());
-  identity.ident = ident;
-  identity.rank = document.getElementById('rank').value;
-
-  const errBase = document.getElementById('err-base');
-  errBase.style.display='none'; errBase.textContent='';
-
-  // Проверка по базе разрешённых сотрудников
-  if(APPROVAL.enabled && APPROVAL.url){
-    if(btn){ btn.disabled=true; btn.textContent='Проверка…'; }
-    const res = await checkBaseRemote(identity.cid, identity.name, identity.ident, identity.rank);
-    if(btn){ btn.disabled=false; btn.textContent='➡ Продолжить'; }
-    const messages = {
-      no_cid:    '⛔ CID не зарегистрирован в базе. Обратитесь к оператору.',
-      bad_name:  '⛔ Имя не совпадает с данными по этому CID.',
-      bad_ident: '⛔ Идентификатор не совпадает с данными по этому CID.',
-      bad_rank:  '⛔ Указанный ранг не совпадает с данными по этому CID.',
-      error:     '⛔ Не удалось проверить данные. Повторите попытку.'
-    };
-    if(res !== 'ok'){
-      errBase.textContent = messages[res] || messages.error;
-      errBase.style.display='block';
-      sfx.bad();
-      return;
-    }
-    requestAccess();                                  // ждём решения оператора
-  }else{
-    switchScreen('screen-auth','screen-intro', startIntroTimer);  // как раньше
-  }
-}
-
-// Таймер ознакомления с правилами (запускается после идентификации)
-function startIntroTimer(){
-  let left = INTRO_LIMIT;
-  document.getElementById('introTimer').textContent = fmt(left);
-  introTimerId = setInterval(()=>{
-    left--;
-    document.getElementById('introTimer').textContent = fmt(Math.max(0,left));
-    if(left<=0){
-      clearInterval(introTimerId);
-      introTime = true;
-      document.getElementById('startBtn').disabled = true;
-      document.getElementById('introTimer').textContent = 'время вышло';
-      const wb=document.querySelector('#screen-intro .warnbox');
-      if(wb) wb.innerHTML = '<span style="color:var(--bad);font-weight:700;">⛔ Время на ознакомление истекло. Доступ к тесту закрыт. Перезагрузите страницу, чтобы попробовать снова.</span>';
-    }
-  },1000);
-}
-
-async function startTest(){
-  if(!document.getElementById('agree').checked || introTime) return;
-  clearInterval(introTimerId);
-  const sel = document.getElementById('rank');
-  const o = sel.options[sel.selectedIndex];
-  const n = +o.dataset.q;
-  const hard = o.dataset.hard === '1';
-  curTestLimit = +o.dataset.testlimit || TEST_LIMIT;
-  let pool;
-  if(hard){
-    // SU/OBS/OFC/INSP и CMD: преимущественно сложные вопросы (мин. половина)
-    const hardQ = shuffle(BANK_ALL.filter(q=>q.lvl==='hard'));
-    const baseQ = shuffle(BANK_ALL.filter(q=>q.lvl==='base'));
-    const hardCount = Math.min(hardQ.length, Math.ceil(n*0.6));
-    pool = shuffle([...hardQ.slice(0,hardCount), ...baseQ.slice(0, n-hardCount)]);
-  }else{
-    // RCT/PCU: только базовые вопросы
-    pool = shuffle(BANK_ALL.filter(q=>q.lvl==='base'));
-  }
-  current = pool.slice(0, n).map(q=>({...q, user:null}));
-
-  document.getElementById('meta').innerHTML =
-    `Ранг: <b>${o.value}</b><br>Вопросов: <b>${n}</b> · Лимит ошибок: <b>${o.dataset.err}</b>`;
-
-  const quiz = document.getElementById('quiz');
-  quiz.innerHTML = '';
-  current.forEach((q,i)=>{
-    const d = document.createElement('div');
-    d.className='q'; d.id='q'+i;
-    d.innerHTML = `
-      <div><span class="num">${i+1}.</span>${q.t}</div>
-      <div class="ans">
-        <button id="q${i}t" onclick="pick(${i},true)">✅ Правда</button>
-        <button id="q${i}f" onclick="pick(${i},false)">❌ Ложь</button>
-      </div>
-      <div class="reveal" id="r${i}"></div>`;
-    quiz.appendChild(d);
-  });
-
-  document.getElementById('finishBtn').classList.remove('hidden');
-  setStatus(false);
-
-  switchScreen('screen-intro','screen-test', ()=>{
-    testActive=true; cheated=false; cheatReason="";
-    testStartMs = Date.now();
-
-    // Таймер прохождения теста
-    const tt=document.getElementById('testTimer');
-    let left = curTestLimit;
-    tt.classList.remove('urgent');
-    tt.textContent = '⏳ '+fmt(left);
-    testTimerId = setInterval(()=>{
-      if(!testActive){ clearInterval(testTimerId); return; }
-      left--;
-      tt.textContent = '⏳ '+fmt(Math.max(0,left));
-      if(left<=60) tt.classList.add('urgent');
-      if(left<=0){ clearInterval(testTimerId); finishTest('timeout'); }
-    },1000);
-
-    document.documentElement.requestFullscreen?.().catch(()=>{});
-  });
-}
-
-function setStatus(bad){
-  const s=document.getElementById('status');
-  if(bad){ s.className='status bad'; s.textContent='🔴 Зафиксировано нарушение'; }
-  else   { s.className='status';     s.textContent='🟢 Тест проводится честно'; }
-}
-
-function pick(i, val){
-  if(!testActive) return;
-  sfx.click();
-  current[i].user = val;
-  document.getElementById('q'+i+'t').classList.toggle('sel', val===true);
-  document.getElementById('q'+i+'f').classList.toggle('sel', val===false);
-}
-
-function confirmStart(){
-  if(document.getElementById('startBtn').disabled) return;
-  sfx.click();
-  document.getElementById('startOverlay').classList.remove('hidden');
-}
-function closeStart(){
-  document.getElementById('startOverlay').classList.add('hidden');
-}
-
-function confirmFinish(){
-  if(!testActive) return;
-  sfx.click();
-  document.getElementById('confirmOverlay').classList.remove('hidden');
-}
-function closeConfirm(){
-  document.getElementById('confirmOverlay').classList.add('hidden');
-}
-
-function finishTest(reason){
-  if(!testActive) return;
-  testActive=false;
-  clearInterval(testTimerId);
-  if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
-
-  const sel = document.getElementById('rank');
-  const o = sel.options[sel.selectedIndex];
-  const limit = +o.dataset.err;
-
-  let wrong=0, unanswered=0;
-  current.forEach((q,i)=>{
-    const ok = q.user===q.a;
-    if(q.user===null){ unanswered++; }
-    if(!ok) wrong++;
-  });
-
-  const total = current.length;
-  const correct = total - wrong;
-  const timeout = reason==='timeout';
-  const pass = !cheated && !timeout && wrong <= limit;
-  const spent = Math.max(0, Math.round((Date.now()-testStartMs)/1000));
-  result = { rank:o.value, total, correct, wrong, unanswered, limit, pass,
-             cheated, cheatReason, timeout, spent,
-             date:new Date().toLocaleString('ru-RU') };
-
-  sendResult();   // автоотправка итога оператору (если включено)
-
-  // Промежуточный экран «Тест завершён» с разной формулировкой причины
-  const dm = document.getElementById('doneMsg');
-  if(dm){
-    if(result.cheated)      dm.innerHTML = 'Тест прерван из-за нарушения правил (списывание). Результат зафиксирован.';
-    else if(result.timeout) dm.innerHTML = 'Время на прохождение теста истекло. Результат зафиксирован.';
-    else                    dm.innerHTML = 'Проверка на 10-103 завершена. Результат зафиксирован.';
-  }
-  switchScreen('screen-test','screen-done');
-}
-
-function showCert(){
-  if(!result) return;
-  const r=result;
-  // причина результата
-  let reason;
-  if(r.cheated) reason = 'нарушение правил (списывание): '+r.cheatReason;
-  else if(r.timeout) reason = 'истекло время на прохождение теста ('+fmt(curTestLimit)+')';
-  else if(!r.pass) reason = 'превышен лимит ошибок ('+r.wrong+' из '+r.limit+')';
-  else reason = 'все требования выполнены';
-
-  const v = r.cheated ? {cls:'fail', txt:'⛔ ТЕСТ НЕ СДАН — РЕЗУЛЬТАТ АННУЛИРОВАН'}
-          : r.timeout ? {cls:'fail', txt:'⛔ ТЕСТ НЕ СДАН — ВРЕМЯ ИСТЕКЛО'}
-          : r.pass    ? {cls:'pass', txt:'✅ ТЕСТ СДАН'}
-                      : {cls:'fail', txt:'❌ ТЕСТ НЕ СДАН (10-103)'};
-
-  const logo = `<img src="Combine_main_symbol (1).png" class="combine-logo" style="width:56px;height:56px;margin-bottom:6px;" alt="">`;
-
-  document.getElementById('certBody').innerHTML = `
-    ${logo}
-    <h2><span class="typed" id="typedTitle"></span></h2>
-    <div style="color:var(--combine);font-size:12px;letter-spacing:1px;margin-bottom:4px;">НЕКСУС НАДЗОРА · СИТИ-17</div>
-    <div style="color:#8b949e;font-size:13px;">Служба Гражданской Обороны · аттестация</div>
-    <div class="verdict ${v.cls}">${v.txt}</div>
-    <div style="font-size:15px;margin:-6px 0 10px;">Причина: <b>${reason}</b></div>
-    <table>
-      <tr><td>Имя сотрудника</td><td>${identity.name}</td></tr>
-      <tr><td>CID-карта</td><td>${identity.cid}</td></tr>
-      <tr><td>Идентификатор</td><td>${identity.ident}</td></tr>
-      <tr><td>Ранг</td><td>${r.rank}</td></tr>
-      <tr><td>Правильных ответов</td><td>${r.correct} из ${r.total}</td></tr>
-      <tr><td>Ошибок</td><td>${r.wrong}</td></tr>
-      <tr><td>Без ответа</td><td>${r.unanswered}</td></tr>
-      <tr><td>Лимит ошибок</td><td>${r.limit}</td></tr>
-      <tr><td>Затрачено времени</td><td>${fmt(r.spent)}</td></tr>
-      <tr><td>Честность</td><td>${r.cheated ? '🔴 нарушена ('+r.cheatReason+')' : '🟢 соблюдена'}</td></tr>
-      <tr><td>Дата и время</td><td>${r.date}</td></tr>
-      <tr><td>Контроль</td><td>Нексус Надзора C-17</td></tr>
-      <tr><td>Номер сессии</td><td style="font-size:11px;letter-spacing:.5px;word-break:break-all;color:#8b949e;">${approvalToken || '—'}</td></tr>
-    </table>
-    <div style="color:#8b949e;font-size:12px;margin-top:14px;">Эти данные будут внесены в сертификат. Номер сессии понадобится при апелляции.</div>`;
-
-  buildPrintArea(r, v, reason);
-
-  const fromScr = !document.getElementById('screen-done').classList.contains('hidden') ? 'screen-done' : 'screen-test';
-  switchScreen(fromScr,'screen-cert', ()=>{
-    typeText(document.getElementById('typedTitle'), '📜 ИТОГ ПРОВЕРКИ НА 10-103');
-    setTimeout(()=> r.pass ? sfx.ok() : sfx.bad(), 400);
-  });
-}
-
-// Формирование печатного бланка: результат + регламент
-function buildPrintArea(r, v, reason){
-  document.getElementById('printArea').innerHTML = `
-    <div class="p-head">
-      <img src="Combine_main_symbol (1).png" alt="">
-      <h1>ИТОГ ПРОВЕРКИ НА 10-103</h1>
-      <div class="p-sub">НЕКСУС НАДЗОРА · СИТИ-17 · СЛУЖБА ГРАЖДАНСКОЙ ОБОРОНЫ</div>
-    </div>
-
-    <div class="p-verdict">${v.txt}</div>
-    <div style="text-align:center;margin-bottom:10px;">Причина: <b>${reason}</b></div>
-
-    <table>
-      <tr><td>Имя сотрудника</td><td>${identity.name}</td></tr>
-      <tr><td>CID-карта</td><td>${identity.cid}</td></tr>
-      <tr><td>Идентификатор</td><td>${identity.ident}</td></tr>
-      <tr><td>Ранг</td><td>${r.rank}</td></tr>
-      <tr><td>Правильных ответов</td><td>${r.correct} из ${r.total}</td></tr>
-      <tr><td>Ошибок</td><td>${r.wrong} (лимит: ${r.limit})</td></tr>
-      <tr><td>Без ответа</td><td>${r.unanswered}</td></tr>
-      <tr><td>Затрачено времени</td><td>${fmt(r.spent)}</td></tr>
-      <tr><td>Честность</td><td>${r.cheated ? 'нарушена ('+r.cheatReason+')' : 'соблюдена'}</td></tr>
-      <tr><td>Дата и время</td><td>${r.date}</td></tr>
-      <tr><td>Контроль</td><td>Нексус Надзора C-17</td></tr>
-      <tr><td>Номер сессии</td><td style="font-size:9pt;letter-spacing:.5px;word-break:break-all;">${approvalToken || '—'}</td></tr>
-    </table>
-
-    <h2>РЕГЛАМЕНТ ПРОВЕРКИ НА 10-103</h2>
-    <ul>
-      <li>На каждый билет даётся <b>10 вопросов</b> в формате «правда / ложь».</li>
-      <li>На ознакомление с правилами даётся <b>10 минут</b>. На прохождение теста: RCT — 10 мин, PCU — 7:30, SU/OBS/OFC/INSP — 5 мин, CMD — 2:30.</li>
-      <li>Допустимое количество ошибок по рангам:
-        RCT — 3, PCU — 2, SU/OBS/OFC/INSP — 1, CMD — 0.</li>
-      <li>Списывание запрещено: выход из полноэкранного режима, переключение вкладок/окон,
-        копирование или открытие меню фиксируются и <b>аннулируют</b> результат.</li>
-      <li>При превышении лимита ошибок или нарушении регламента тест считается <b>не пройденным</b>;
-        юнит может быть объявлен 10-103 (ампутация, по желанию удаление из БД).</li>
-    </ul>
-
-    <div class="p-sign">
-      <div>Подпись проверяемого</div>
-      <div>Подпись принимающего (CMD / J.CMD)</div>
-    </div>
-    <div class="p-foot">Документ сформирован автоматически системой аттестации Нексуса Надзора Сити-17.</div>`;
-}
-
-function typeText(el, text){
-  if(!el) return;
-  let i=0;
-  el.textContent='';
-  const id=setInterval(()=>{
-    el.textContent = text.slice(0, ++i);
-    if(i>=text.length){ clearInterval(id); el.style.borderRight='none'; }
-  },45);
-}
-
-// ===== АНТИ-СПИСЫВАНИЕ =====
-function flagCheat(reason){
-  if(!testActive || cheated) return;
-  cheated = true;
-  cheatReason = reason;
-  setStatus(true);
-  // Сразу завершаем тест и выкидываем на экран сертификата
-  finishTest('cheat');
-}
-
-document.addEventListener('fullscreenchange', ()=>{
-  if(testActive && !document.fullscreenElement) flagCheat('выход из полноэкранного режима');
-});
-document.addEventListener('visibilitychange', ()=>{
-  if(testActive && document.hidden) flagCheat('переключение вкладки / сворачивание окна');
-});
-window.addEventListener('blur', ()=>{
-  if(testActive) flagCheat('переключение на другое окно');
-});
-document.addEventListener('contextmenu', e=>{ if(testActive){ e.preventDefault(); flagCheat('попытка открыть контекстное меню'); }});
-document.addEventListener('copy', e=>{ if(testActive){ e.preventDefault(); flagCheat('попытка копирования'); }});
-document.addEventListener('keydown', e=>{
-  if(!testActive) return;
-  const k=e.key.toLowerCase();
-  // блок DevTools, копирования, сохранения, печати, поиска
-  if(e.key==='F12' || (e.ctrlKey&&e.shiftKey&&(k==='i'||k==='j'||k==='c')) ||
-     (e.ctrlKey&&['c','x','s','p','u','f'].includes(k))){
-    e.preventDefault();
-    flagCheat('использование запрещённой комбинации клавиш');
-  }
-});
-
-// ===== ЭКРАН ЗАГРУЗКИ (случайно 2–4 секунды) =====
-(function runLoader(){
-  const fill = document.getElementById('loaderFill');
-  const statusEl = document.getElementById('loaderStatus');
-  const dur = 2000 + Math.random()*2000; // 2–4 сек
-  const start = Date.now();
-  let dots = 0;
-  const dotsId = setInterval(()=>{ dots=(dots+1)%4; statusEl.textContent='ЗАГРУЗКА'+'.'.repeat(dots); },350);
-  const progId = setInterval(()=>{
-    const p = Math.min(100, (Date.now()-start)/dur*100);
-    fill.style.width = p.toFixed(0)+'%';
-    if(p>=100) clearInterval(progId);
-  },60);
-  setTimeout(()=>{
-    clearInterval(dotsId); clearInterval(progId);
-    fill.style.width='100%';
-    statusEl.textContent='ДОСТУП РАЗРЕШЁН';
-    statusEl.style.color='var(--ok)';
-    try{ const a=new (window.AudioContext||window.webkitAudioContext)(); /* прогрев */ }catch(e){}
-    setTimeout(()=>{
-      const loader=document.getElementById('loader');
-      loader.classList.add('fade');
-      setTimeout(()=>{
-        loader.style.display='none';
-        document.getElementById('screen-auth').classList.remove('hidden');
-        document.getElementById('screen-auth').classList.remove('screen');
-        void document.getElementById('screen-auth').offsetWidth;
-        document.getElementById('screen-auth').classList.add('screen');
-      },600);
-    },500);
-  }, dur);
-})();
-</script>
+<script>const _0xd9b6d6=_0x4753;(function(_0x5ac132,_0x1cab5c){const _0x342fcc=_0x4753,_0x1d0024=_0x5ac132();while(!![]){try{const _0x3f0e46=-parseInt(_0x342fcc(0x671))/(-0x17d*0x1+-0x19f3+0x1b71)*(parseInt(_0x342fcc(0x4c7))/(-0xdf0+-0x1aae+0x28a0))+parseInt(_0x342fcc(0x6a9))/(0x133e+0x16ae+0x29e9*-0x1)*(parseInt(_0x342fcc(0x1b1))/(-0x16f4+-0x58*0x2+0x4*0x5ea))+-parseInt(_0x342fcc(0x412))/(0x214d+-0x1b65+-0x5e3)*(parseInt(_0x342fcc(0x4e2))/(0xcf0+0x2000+0x2cea*-0x1))+parseInt(_0x342fcc(0x480))/(0x2038+0x25*0x10c+-0x46ed*0x1)*(parseInt(_0x342fcc(0x347))/(-0x914+-0x550*0x2+0x13bc))+parseInt(_0x342fcc(0x622))/(0x1*0x6bc+-0x1e42+0xa3*0x25)+parseInt(_0x342fcc(0x2c6))/(0x1d70+0x402+-0x10b4*0x2)*(-parseInt(_0x342fcc(0x11d))/(0x21*0x33+-0x2*-0x612+-0x12ac))+parseInt(_0x342fcc(0x5d4))/(0x12bf+-0xcf*0x7+-0xd0a)*(parseInt(_0x342fcc(0x40e))/(-0x1c4e+-0x5*0x76d+0x2*0x20be));if(_0x3f0e46===_0x1cab5c)break;else _0x1d0024['push'](_0x1d0024['shift']());}catch(_0x37ee49){_0x1d0024['push'](_0x1d0024['shift']());}}}(_0x4185,0x28af5+-0x3b9d*0xe+0xc3c60));const _0x4289ab={};_0x4289ab['t']=_0xd9b6d6(0x4c1)+_0xd9b6d6(0x41b)+_0xd9b6d6(0x1b8)+'\x20дефектн'+'ого\x20юнит'+_0xd9b6d6(0x392)+'данина\x20/'+_0xd9b6d6(0x614)+_0xd9b6d6(0x2af),_0x4289ab['a']=!![];const _0x1cb375={};_0x1cb375['t']=_0xd9b6d6(0x298)+_0xd9b6d6(0x11c)+_0xd9b6d6(0x13b)+'\x20/\x20так\x20т'+_0xd9b6d6(0x547),_0x1cb375['a']=!![];const _0x3f2152={};_0x3f2152['t']=_0xd9b6d6(0x3f0)+'ачает\x20«Н'+_0xd9b6d6(0x262)+_0xd9b6d6(0x51c)+_0xd9b6d6(0x20b)+'.',_0x3f2152['a']=!![];const _0x109fc9={};_0x109fc9['t']=_0xd9b6d6(0x233)+_0xd9b6d6(0x1a2)+_0xd9b6d6(0x2e5)+_0xd9b6d6(0x1b5)+'я.',_0x109fc9['a']=!![];const _0x16608e={};_0x16608e['t']=_0xd9b6d6(0x509)+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x377)+_0xd9b6d6(0x59f)+_0xd9b6d6(0x6bc),_0x16608e['a']=!![];const _0x23e1f4={};_0x23e1f4['t']=_0xd9b6d6(0x6c7)+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x57c)+_0xd9b6d6(0x1c4)+'.',_0x23e1f4['a']=!![];const _0x25a3d3={};_0x25a3d3['t']=_0xd9b6d6(0x65a)+_0xd9b6d6(0x2ae)+'оступил\x20'+_0xd9b6d6(0x2e3)+'у».',_0x25a3d3['a']=!![];const _0x3d70aa={};_0x3d70aa['t']=_0xd9b6d6(0x6cb)+'ачает\x20«У'+_0xd9b6d6(0x3df)+_0xd9b6d6(0x37e),_0x3d70aa['a']=!![];const _0x5d1420={};_0x5d1420['t']=_0xd9b6d6(0x296)+_0xd9b6d6(0x1a2)+_0xd9b6d6(0x5fc)+_0xd9b6d6(0x61c)+_0xd9b6d6(0x3c1)+'анен.',_0x5d1420['a']=!![];const _0x1c91d8={};_0x1c91d8['t']=_0xd9b6d6(0x102)+_0xd9b6d6(0x12a)+_0xd9b6d6(0x3b4)+_0xd9b6d6(0x2ea),_0x1c91d8['a']=!![];const _0x1f0782={};_0x1f0782['t']=_0xd9b6d6(0x36b)+'ачает\x20«П'+_0xd9b6d6(0x4df)+'\x20/\x20повто'+'ряю».',_0x1f0782['a']=!![];const _0x3af45f={};_0x3af45f['t']='10-22\x20оз'+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x135)+_0xd9b6d6(0x5ac)+_0xd9b6d6(0x399),_0x3af45f['a']=!![];const _0x1d3f14={};_0x1d3f14['t']=_0xd9b6d6(0x607)+_0xd9b6d6(0x5dc)+'Под\x20обст'+_0xd9b6d6(0x5d0)+'отивника'+'».',_0x1d3f14['a']=!![];const _0xd54a12={};_0xd54a12['t']=_0xd9b6d6(0x1ca)+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x472)+_0xd9b6d6(0x134)+_0xd9b6d6(0x4cf),_0xd54a12['a']=!![];const _0x1552b1={};_0x1552b1['t']=_0xd9b6d6(0x4a8)+'значает\x20'+_0xd9b6d6(0x45c)+'на\x20место'+'».',_0x1552b1['a']=![];const _0x2a84d2={};_0x2a84d2['t']='10-4\x20озн'+_0xd9b6d6(0x5b4)+_0xd9b6d6(0x262)+_0xd9b6d6(0x51c)+_0xd9b6d6(0x20b)+'.',_0x2a84d2['a']=![];const _0x15ab2f={};_0x15ab2f['t']=_0xd9b6d6(0x4bf)+'начает\x20«'+'Ушёл\x20со\x20'+_0xd9b6d6(0x29f),_0x15ab2f['a']=![];const _0x7452af={};_0x7452af['t']=_0xd9b6d6(0x33e)+'начает\x20«'+_0xd9b6d6(0x49d)+_0xd9b6d6(0x1fb),_0x7452af['a']=![];const _0x154cfc={};_0x154cfc['t']=_0xd9b6d6(0x509)+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x268)+_0xd9b6d6(0x520)+'жения».',_0x154cfc['a']=![];const _0x2d0b20={};_0x2d0b20['t']=_0xd9b6d6(0x3f0)+_0xd9b6d6(0x11c)+_0xd9b6d6(0x13b)+_0xd9b6d6(0x3d7)+_0xd9b6d6(0x547),_0x2d0b20['a']=![];const _0x1a35ee={};_0x1a35ee['t']=_0xd9b6d6(0x524)+_0xd9b6d6(0x437)+_0xd9b6d6(0x3c6)+_0xd9b6d6(0x143)+_0xd9b6d6(0x501)+_0xd9b6d6(0x5cd),_0x1a35ee['a']=!![];const _0x5ded3e={};_0x5ded3e['t']='10-39\x20—\x20'+'это\x20запр'+_0xd9b6d6(0x2ee)+_0xd9b6d6(0x6e7)+_0xd9b6d6(0x22d)+_0xd9b6d6(0x23f)+_0xd9b6d6(0x61d),_0x5ded3e['a']=!![];const _0x11ed8d={};_0x11ed8d['t']=_0xd9b6d6(0x22f)+_0xd9b6d6(0x5bc)+_0xd9b6d6(0x257)+_0xd9b6d6(0x221)+_0xd9b6d6(0x50c)+_0xd9b6d6(0x174)+'ревога.',_0x11ed8d['a']=!![];const _0x417644={};_0x417644['t']=_0xd9b6d6(0x4ec)+_0xd9b6d6(0x3cf)+_0xd9b6d6(0x5c5)+_0xd9b6d6(0x665)+_0xd9b6d6(0x1ab)+_0xd9b6d6(0x242)+_0xd9b6d6(0x12e)+_0xd9b6d6(0x324),_0x417644['a']=!![];const _0x2346fb={};_0x2346fb['t']='КОД\x203\x20(Y'+_0xd9b6d6(0x6a6)+_0xd9b6d6(0xd2)+_0xd9b6d6(0xdc)+_0xd9b6d6(0xe7)+_0xd9b6d6(0x283)+_0xd9b6d6(0x2d9),_0x2346fb['a']=!![];const _0x1b48b8={};_0x1b48b8['t']='КОД\x204\x20(G'+_0xd9b6d6(0x129)+_0xd9b6d6(0x4e5)+_0xd9b6d6(0x593)+_0xd9b6d6(0x1ee)+'отбой\x20тр'+_0xd9b6d6(0x45f),_0x1b48b8['a']=!![];const _0x3e9a2a={};_0x3e9a2a['t']=_0xd9b6d6(0x2c4)+_0xd9b6d6(0x55b)+_0xd9b6d6(0x62d)+_0xd9b6d6(0x1cf),_0x3e9a2a['a']=!![];const _0x56475a={};_0x56475a['t']=_0xd9b6d6(0x20e)+'\x20начать\x20'+_0xd9b6d6(0x6f1)+'ься\x20к\x20па'+'трулиров'+_0xd9b6d6(0x324),_0x56475a['a']=!![];const _0x3e9f72={};_0x3e9f72['t']=_0xd9b6d6(0x60d)+_0xd9b6d6(0x30d)+_0xd9b6d6(0x3bb)+'.',_0x3e9f72['a']=!![];const _0x409a20={};_0x409a20['t']=_0xd9b6d6(0x4c8)+_0xd9b6d6(0x5a9)+_0xd9b6d6(0x203),_0x409a20['a']=!![];const _0x20f530={};_0x20f530['t']=_0xd9b6d6(0x438)+_0xd9b6d6(0x5a0)+_0xd9b6d6(0x48d)+_0xd9b6d6(0x427)+'ся,\x20дока'+_0xd9b6d6(0x613)+_0xd9b6d6(0x21b)+_0xd9b6d6(0x544)+_0xd9b6d6(0x403)+'о.',_0x20f530['a']=!![];const _0x4e4d94={};_0x4e4d94['t']=_0xd9b6d6(0x22f)+_0xd9b6d6(0x6f2)+_0xd9b6d6(0x537)+_0xd9b6d6(0x19c)+_0xd9b6d6(0x6e1)+_0xd9b6d6(0xfe)+_0xd9b6d6(0xfa)+'оге».',_0x4e4d94['a']=![];const _0x36ee7f={};_0x36ee7f['t']=_0xd9b6d6(0x67b)+_0xd9b6d6(0x504)+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x1a1)+_0xd9b6d6(0x634)+_0xd9b6d6(0x344)+_0xd9b6d6(0x35e)+_0xd9b6d6(0x66f)+'».',_0x36ee7f['a']=![];const _0x1b16d0={};_0x1b16d0['t']=_0xd9b6d6(0x2c4)+_0xd9b6d6(0x55b)+_0xd9b6d6(0x24a)+_0xd9b6d6(0x68a)+_0xd9b6d6(0x399),_0x1b16d0['a']=![];const _0x49656d={};_0x49656d['t']=_0xd9b6d6(0x555)+_0xd9b6d6(0x685)+'значает\x20'+_0xd9b6d6(0x6eb)+_0xd9b6d6(0x665)+_0xd9b6d6(0x1ab)+_0xd9b6d6(0x242)+'\x20сдержив'+_0xd9b6d6(0x2a9),_0x49656d['a']=![];const _0x3ae0ab={};_0x3ae0ab['t']=_0xd9b6d6(0x6e9)+_0xd9b6d6(0xd4)+_0xd9b6d6(0x521),_0x3ae0ab['a']=!![];const _0x4660c1={};_0x4660c1['t']=_0xd9b6d6(0x4ae)+_0xd9b6d6(0x1db)+_0xd9b6d6(0x58f),_0x4660c1['a']=!![];const _0xe5fec7={};_0xe5fec7['t']=_0xd9b6d6(0x43c)+_0xd9b6d6(0x263)+_0xd9b6d6(0x1dc),_0xe5fec7['a']=!![];const _0x136f4f={};_0x136f4f['t']=_0xd9b6d6(0x16b)+_0xd9b6d6(0x496)+'ние\x20обще'+_0xd9b6d6(0x21e)+_0xd9b6d6(0x290)+'а.',_0x136f4f['a']=!![];const _0x445ec2={};_0x445ec2['t']=_0xd9b6d6(0x6e5)+_0xd9b6d6(0x4f1)+_0xd9b6d6(0x11a)+'н\x20огнест'+_0xd9b6d6(0x2ec)+_0xd9b6d6(0x6b6),_0x445ec2['a']=!![];const _0x2950a6={};_0x2950a6['t']=_0xd9b6d6(0x265)+_0xd9b6d6(0x247)+_0xd9b6d6(0x219),_0x2950a6['a']=!![];const _0x1da4e8={};_0x1da4e8['t']=_0xd9b6d6(0x683)+_0xd9b6d6(0x351)+_0xd9b6d6(0x2de),_0x1da4e8['a']=!![];const _0x543b4b={};_0x543b4b['t']=_0xd9b6d6(0x525)+_0xd9b6d6(0x5e5)+_0xd9b6d6(0x432)+_0xd9b6d6(0x664)+_0xd9b6d6(0x562),_0x543b4b['a']=!![];const _0xf3870c={};_0xf3870c['t']='Код\x20996\x20'+_0xd9b6d6(0x4b5),_0xf3870c['a']=!![];const _0x3bb964={};_0x3bb964['t']='Код\x20996T'+_0xd9b6d6(0x586)+_0xd9b6d6(0x235)+'.',_0x3bb964['a']=!![];const _0x52f4ad={};_0x52f4ad['t']=_0xd9b6d6(0x26a)+'—\x20пьяниц'+'а.',_0x52f4ad['a']=!![];const _0x5b1c90={};_0x5b1c90['t']=_0xd9b6d6(0x335)+_0xd9b6d6(0x4da)+_0xd9b6d6(0x38b),_0x5b1c90['a']=!![];const _0x55235f={};_0x55235f['t']=_0xd9b6d6(0x6e9)+_0xd9b6d6(0x55b)+_0xd9b6d6(0x63a)+_0xd9b6d6(0x1d7),_0x55235f['a']=![];const _0x1cfd99={};_0x1cfd99['t']=_0xd9b6d6(0x43c)+_0xd9b6d6(0x55b)+'\x20«Убийст'+'во».',_0x1cfd99['a']=![];const _0x4fcd9d={};_0x4fcd9d['t']='Код\x20996\x20'+_0xd9b6d6(0x55b)+_0xd9b6d6(0x5ca)+_0xd9b6d6(0x19b),_0x4fcd9d['a']=![];const _0x6c2f2a={};_0x6c2f2a['t']=_0xd9b6d6(0x4ae)+'означает'+_0xd9b6d6(0x2b0)+_0xd9b6d6(0x359),_0x6c2f2a['a']=![];const _0x543b3b={};_0x543b3b['t']=_0xd9b6d6(0x6fc)+_0xd9b6d6(0x2b8)+'держать,'+'\x20достави'+'ть\x20в\x20кар'+_0xd9b6d6(0x5f1),_0x543b3b['a']=!![];const _0x16c36d={};_0x16c36d['t']='ОКРУЖИТЬ'+_0xd9b6d6(0x232)+_0xd9b6d6(0x570)+'.',_0x16c36d['a']=!![];const _0x29694e={};_0x29694e['t']='УСМИРИТЬ'+'\x20—\x20подав'+'ить,\x20зас'+'тавить\x20п'+_0xd9b6d6(0x6a3)+_0xd9b6d6(0x117),_0x29694e['a']=!![];const _0xdac1b1={};_0xdac1b1['t']=_0xd9b6d6(0x14c)+'ОВАТЬ\x20—\x20'+_0xd9b6d6(0x68e)+'мозг\x20и\x20п'+'одменить'+'\x20память,'+'\x20очистив'+_0xd9b6d6(0xf1),_0xdac1b1['a']=!![];const _0x5f4d95={};_0x5f4d95['t']=_0xd9b6d6(0x588)+_0xd9b6d6(0x569)+_0xd9b6d6(0x5f5)+_0xd9b6d6(0x122)+'падение.',_0x5f4d95['a']=!![];const _0x51c62e={};_0x51c62e['t']='ЩИТ\x20—\x20за'+_0xd9b6d6(0x6d4)+_0xd9b6d6(0x59b)+_0xd9b6d6(0x6c2)+_0xd9b6d6(0x158)+_0xd9b6d6(0x454),_0x51c62e['a']=!![];const _0x21585d={};_0x21585d['t']='ЗАДЕРЖАТ'+_0xd9b6d6(0x2ba)+'ржать\x20це'+_0xd9b6d6(0x149)+_0xd9b6d6(0x1e3)+_0xd9b6d6(0x672),_0x21585d['a']=!![];const _0x1d125e={};_0x1d125e['t']=_0xd9b6d6(0x5a1)+_0xd9b6d6(0x34a)+_0xd9b6d6(0x2d7)+_0xd9b6d6(0x6ee)+'иквидаци'+'ю)\x20цели.',_0x1d125e['a']=!![];const _0x509f46={};_0x509f46['t']=_0xd9b6d6(0x229)+_0xd9b6d6(0x552)+_0xd9b6d6(0x210)+_0xd9b6d6(0x4e4)+_0xd9b6d6(0x5da)+'пособами'+_0xd9b6d6(0x39d)+_0xd9b6d6(0x500),_0x509f46['a']=!![];const _0x70d29a={};_0x70d29a['t']='ПОЛНОЧЬ\x20'+'—\x20во\x20вре'+_0xd9b6d6(0x4ac)+_0xd9b6d6(0x249)+_0xd9b6d6(0x5ab)+_0xd9b6d6(0x562),_0x70d29a['a']=!![];const _0x40a874={};_0x40a874['t']='ДОПРОСИТ'+_0xd9b6d6(0x51b)+_0xd9b6d6(0x475)+_0xd9b6d6(0x443),_0x40a874['a']=!![];const _0x1ac1a0={};_0x1ac1a0['t']=_0xd9b6d6(0x25b)+_0xd9b6d6(0x38c)+_0xd9b6d6(0xe2)+_0xd9b6d6(0x2b5)+_0xd9b6d6(0x2f4)+_0xd9b6d6(0x4cb)+_0xd9b6d6(0x47d)+_0xd9b6d6(0x374)+'венности'+'.',_0x1ac1a0['a']=!![];const _0x3c1d94={};_0x3c1d94['t']=_0xd9b6d6(0x1bb)+_0xd9b6d6(0x4b9)+_0xd9b6d6(0x43b)+_0xd9b6d6(0x148)+_0xd9b6d6(0x334)+'ие.',_0x3c1d94['a']=!![];const _0x45c347={};_0x45c347['t']=_0xd9b6d6(0x44b)+_0xd9b6d6(0x43f)+_0xd9b6d6(0x6d4)+_0xd9b6d6(0x59b)+_0xd9b6d6(0x6c2)+'и».',_0x45c347['a']=![];const _0x589012={};_0x589012['t']=_0xd9b6d6(0x276)+_0xd9b6d6(0x447)+_0xd9b6d6(0x569)+_0xd9b6d6(0x43d)+_0xd9b6d6(0x50d)+_0xd9b6d6(0x325)+_0xd9b6d6(0x1d7),_0x589012['a']=![];const _0x2b567f={};_0x2b567f['t']=_0xd9b6d6(0x14c)+'ОВАТЬ\x20оз'+'начает\x20«'+_0xd9b6d6(0x333)+_0xd9b6d6(0x200)+_0xd9b6d6(0x4eb)+'дации».',_0x2b567f['a']=![];const _0x29f772={};_0x29f772['t']=_0xd9b6d6(0x474)+_0xd9b6d6(0x446)+_0xd9b6d6(0x6c1)+_0xd9b6d6(0xcf)+'ование».',_0x29f772['a']=![];const _0x1ed252={};_0x1ed252['t']='При\x20акти'+_0xd9b6d6(0x55c)+_0xd9b6d6(0x550)+_0xd9b6d6(0x164)+_0xd9b6d6(0x68f)+'азана\x20пр'+_0xd9b6d6(0x274)+_0xd9b6d6(0x1e1)+'м\x20окне.',_0x1ed252['a']=!![];const _0x11e387={};_0x11e387['t']=_0xd9b6d6(0x162)+_0xd9b6d6(0x1e6)+_0xd9b6d6(0x65b)+_0xd9b6d6(0x632)+'ость\x20Кра'+_0xd9b6d6(0x2fb)+'да\x20—\x2024\x20'+_0xd9b6d6(0x700)+_0xd9b6d6(0x674)+_0xd9b6d6(0x248)+'.',_0x11e387['a']=!![];const _0x2895f1={};_0x2895f1['t']=_0xd9b6d6(0x162)+_0xd9b6d6(0x1e6)+'ешённая\x20'+_0xd9b6d6(0x632)+'ость\x20Жёл'+_0xd9b6d6(0x2bf)+_0xd9b6d6(0x5a8)+'инут\x20реа'+'льного\x20в'+_0xd9b6d6(0x5fb),_0x2895f1['a']=!![];const _0x1e8067={};_0x1e8067['t']=_0xd9b6d6(0x337)+_0xd9b6d6(0x4a1)+_0xd9b6d6(0x667)+_0xd9b6d6(0x5e0)+_0xd9b6d6(0x59e)+'города\x20д'+_0xd9b6d6(0x1e2)+'рыться\x20в'+_0xd9b6d6(0x310)+'ии\x20в\x20теч'+_0xd9b6d6(0x4ff)+_0xd9b6d6(0x286),_0x1e8067['a']=!![];const _0x2aa8a7={};_0x2aa8a7['t']=_0xd9b6d6(0x4be)+_0xd9b6d6(0x580)+'нужно\x20пр'+'оследова'+_0xd9b6d6(0x433)+_0xd9b6d6(0x112)+_0xd9b6d6(0x4db)+'\x20не\x20поки'+_0xd9b6d6(0xc9),_0x2aa8a7['a']=!![];const _0x2a9197={};_0x2a9197['t']=_0xd9b6d6(0x337)+'\x20коменда'+_0xd9b6d6(0x64c)+'часа\x20по\x20'+_0xd9b6d6(0x62a)+_0xd9b6d6(0x63c)+_0xd9b6d6(0x1de)+'ко\x20лояли'+_0xd9b6d6(0x497)+'ава\x20ГСР.',_0x2a9197['a']=!![];const _0x2cc5f8={};_0x2cc5f8['t']=_0xd9b6d6(0x5e2)+_0xd9b6d6(0x3a7)+_0xd9b6d6(0x310)+'ия\x20без\x20п'+_0xd9b6d6(0x419)+_0xd9b6d6(0x5f6)+_0xd9b6d6(0xdb)+_0xd9b6d6(0x295)+_0xd9b6d6(0x2bf)+'а.',_0x2cc5f8['a']=!![];const _0x1ecdf0={};_0x1ecdf0['t']=_0xd9b6d6(0x36a)+_0xd9b6d6(0x6d7)+'ЛР\x20зоне\x20'+_0xd9b6d6(0x315)+_0xd9b6d6(0x2b7)+_0xd9b6d6(0x652)+_0xd9b6d6(0x666)+'.',_0x1ecdf0['a']=![];const _0x4749c4={};_0x4749c4['t']='Максимал'+'ьно\x20разр'+_0xd9b6d6(0x65b)+_0xd9b6d6(0x632)+_0xd9b6d6(0x656)+_0xd9b6d6(0x2bf)+'а\x20—\x2024\x20м'+_0xd9b6d6(0x286),_0x4749c4['a']=![];const _0x53f03d={};_0x53f03d['t']=_0xd9b6d6(0x337)+_0xd9b6d6(0x139)+'нтского\x20'+_0xd9b6d6(0x121)+'улицам\x20м'+_0xd9b6d6(0x287)+_0xd9b6d6(0x216)+_0xd9b6d6(0x47e)+'нский.',_0x53f03d['a']=![];const _0x2fee8e={};_0x2fee8e['t']=_0xd9b6d6(0x267)+_0xd9b6d6(0x5e1)+_0xd9b6d6(0x2d4)+_0xd9b6d6(0xe3)+_0xd9b6d6(0x278)+'ита\x20млад'+_0xd9b6d6(0x4a0)+'званию.',_0x2fee8e['a']=![];const _0x40b5ed={};_0x40b5ed['t']=_0xd9b6d6(0x476)+_0xd9b6d6(0x465)+_0xd9b6d6(0x1c5)+_0xd9b6d6(0x176)+_0xd9b6d6(0x549)+_0xd9b6d6(0x6cd)+_0xd9b6d6(0x4f8)+_0xd9b6d6(0x31c)+_0xd9b6d6(0x3a5)+_0xd9b6d6(0x183),_0x40b5ed['a']=![];const BANK=[_0x4289ab,_0x1cb375,_0x3f2152,_0x109fc9,_0x16608e,_0x23e1f4,_0x25a3d3,_0x3d70aa,_0x5d1420,_0x1c91d8,_0x1f0782,_0x3af45f,_0x1d3f14,_0xd54a12,_0x1552b1,_0x2a84d2,_0x15ab2f,_0x7452af,_0x154cfc,_0x2d0b20,_0x1a35ee,_0x5ded3e,_0x11ed8d,_0x417644,_0x2346fb,_0x1b48b8,_0x3e9a2a,_0x56475a,_0x3e9f72,_0x409a20,_0x20f530,_0x4e4d94,_0x36ee7f,_0x1b16d0,_0x49656d,_0x3ae0ab,_0x4660c1,_0xe5fec7,_0x136f4f,_0x445ec2,_0x2950a6,_0x1da4e8,_0x543b4b,_0xf3870c,_0x3bb964,_0x52f4ad,_0x5b1c90,_0x55235f,_0x1cfd99,_0x4fcd9d,_0x6c2f2a,_0x543b3b,_0x16c36d,_0x29694e,_0xdac1b1,_0x5f4d95,_0x51c62e,_0x21585d,_0x1d125e,_0x509f46,_0x70d29a,_0x40a874,_0x1ac1a0,_0x3c1d94,_0x45c347,_0x589012,_0x2b567f,_0x29f772,_0x1ed252,_0x11e387,_0x2895f1,_0x1e8067,_0x2aa8a7,_0x2a9197,_0x2cc5f8,_0x1ecdf0,_0x4749c4,_0x53f03d,_0x2fee8e,_0x40b5ed],_0x3bba58={};_0x3bba58['t']=_0xd9b6d6(0x389)+_0xd9b6d6(0x2ae)+_0xd9b6d6(0x471)+_0xd9b6d6(0x6d8)+_0xd9b6d6(0x20a)+_0xd9b6d6(0x26c)+'.',_0x3bba58['a']=!![];const _0x10486d={};_0x10486d['t']=_0xd9b6d6(0x6c0)+_0xd9b6d6(0x2ae)+_0xd9b6d6(0x12f)+_0xd9b6d6(0x693)+'чу\x20/\x20мол'+'чание\x20в\x20'+_0xd9b6d6(0x647),_0x10486d['a']=!![];const _0x359ee1={};_0x359ee1['t']='10-6\x20озн'+_0xd9b6d6(0xcc)+_0xd9b6d6(0x378)+'\x20беспоко'+_0xd9b6d6(0x54e),_0x359ee1['a']=!![];const _0x4fdac6={};_0x4fdac6['t']='10-23\x20оз'+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x57c)+_0xd9b6d6(0x138)+_0xd9b6d6(0x44a)+_0xd9b6d6(0x449)+_0xd9b6d6(0x4d6),_0x4fdac6['a']=!![];const _0x499ed6={};_0x499ed6['t']=_0xd9b6d6(0xce)+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x6a8)+_0xd9b6d6(0x6a1)+_0xd9b6d6(0x508),_0x499ed6['a']=!![];const _0xd9df31={};_0xd9df31['t']=_0xd9b6d6(0x3d8)+'это\x20запр'+_0xd9b6d6(0x165)+_0xd9b6d6(0x651)+_0xd9b6d6(0x1a6),_0xd9df31['a']=!![];const _0x161132={};_0x161132['t']='10-99\x20оз'+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x628)+_0xd9b6d6(0x308)+'ности,\x20т'+_0xd9b6d6(0x388)+_0xd9b6d6(0x39a)+'нная\x20пом'+_0xd9b6d6(0x23d),_0x161132['a']=!![];const _0x2bc1f9={};_0x2bc1f9['t']=_0xd9b6d6(0x62f)+'ачает\x20«П'+'рибыл\x20на'+_0xd9b6d6(0x603),_0x2bc1f9['a']=![];const _0x3ba5c4={};_0x3ba5c4['t']=_0xd9b6d6(0x542)+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x49d)+'язи».',_0x3ba5c4['a']=![];const _0x40d871={};_0x40d871['t']='10-32\x20оз'+_0xd9b6d6(0x5dc)+'Всё\x20чист'+_0xd9b6d6(0x44c)+_0xd9b6d6(0x1f2)+'ться».',_0x40d871['a']=![];const _0xe56535={};_0xe56535['t']=_0xd9b6d6(0x6c0)+_0xd9b6d6(0x2ae)+_0xd9b6d6(0x4df)+_0xd9b6d6(0x3af)+_0xd9b6d6(0x60c),_0xe56535['a']=![];const _0xc03e4c={};_0xc03e4c['t']=_0xd9b6d6(0x63d)+_0xd9b6d6(0x5a9)+_0xd9b6d6(0x42e)+_0xd9b6d6(0x178)+_0xd9b6d6(0x27b),_0xc03e4c['a']=!![];const _0x4e102f={};_0x4e102f['t']='КОД\x200\x20оз'+_0xd9b6d6(0x5dc)+_0xd9b6d6(0x40f)+'асная\x20це'+_0xd9b6d6(0x2a0)+_0xd9b6d6(0x534)+'с\x20предел'+_0xd9b6d6(0x18c)+_0xd9b6d6(0x596)+_0xd9b6d6(0x5b1),_0x4e102f['a']=!![];const _0x268e19={};_0x268e19['t']='КОД\x208\x20—\x20'+_0xd9b6d6(0x59d)+_0xd9b6d6(0x3ab)+'нская\x20по'+'мощь\x20/\x20э'+_0xd9b6d6(0x4ea)+_0xd9b6d6(0x5bb)+'о.',_0x268e19['a']=!![];const _0x56ce50={};_0x56ce50['t']=_0xd9b6d6(0x4ec)+_0xd9b6d6(0x581)+'значает\x20'+_0xd9b6d6(0x32c)+_0xd9b6d6(0x602)+_0xd9b6d6(0x30b)+_0xd9b6d6(0x15c),_0x56ce50['a']=![];const _0x5150b8={};_0x5150b8['t']=_0xd9b6d6(0x499)+_0xd9b6d6(0x446)+_0xd9b6d6(0x6e0)+'ление\x20не'+_0xd9b6d6(0x566)+'ся».',_0x5150b8['a']=![];const _0x14cc13={};_0x14cc13['t']=_0xd9b6d6(0x6cc)+_0xd9b6d6(0x446)+_0xd9b6d6(0x339)+_0xd9b6d6(0x633)+'дена».',_0x14cc13['a']=![];const _0x2a17f5={};_0x2a17f5['t']='Код\x20240\x20'+'—\x20нападе'+_0xd9b6d6(0x1cc)+'несение\x20'+_0xd9b6d6(0x3a8)+'\x20поврежд'+_0xd9b6d6(0x519),_0x2a17f5['a']=!![];const _0x1c96c9={};_0x1c96c9['t']=_0xd9b6d6(0x48a)+'—\x20взлом\x20'+_0xd9b6d6(0x5d5)+_0xd9b6d6(0x3cb),_0x1c96c9['a']=!![];const _0x52cd3e={};_0x52cd3e['t']='Код\x20480\x20'+_0xd9b6d6(0x595)+_0xd9b6d6(0x215)+_0xd9b6d6(0x4de)+_0xd9b6d6(0x23b)+_0xd9b6d6(0x2a8),_0x52cd3e['a']=!![];const _0x48ab77={};_0x48ab77['t']=_0xd9b6d6(0x6ab)+_0xd9b6d6(0x321)+'\x20кража.',_0x48ab77['a']=!![];const _0x5e3fce={};_0x5e3fce['t']=_0xd9b6d6(0x32e)+_0xd9b6d6(0x2e8)+_0xd9b6d6(0x65e),_0x5e3fce['a']=!![];const _0x16b1cc={};_0x16b1cc['t']='Код\x20240\x20'+'означает'+_0xd9b6d6(0x2b0)+_0xd9b6d6(0x359),_0x16b1cc['a']=![];const _0x586722={};_0x586722['t']=_0xd9b6d6(0x48a)+'означает'+_0xd9b6d6(0x5ca)+_0xd9b6d6(0x19b),_0x586722['a']=![];const _0xa7c0f3={};_0xa7c0f3['t']=_0xd9b6d6(0x6ab)+_0xd9b6d6(0x55b)+'\x20«Убийст'+_0xd9b6d6(0x16e),_0xa7c0f3['a']=![];const _0x3b4ca3={};_0x3b4ca3['t']=_0xd9b6d6(0x558)+_0xd9b6d6(0x2c8)+_0xd9b6d6(0x57f)+_0xd9b6d6(0x4ba)+_0xd9b6d6(0x1be)+'д\x20охрано'+'й.',_0x3b4ca3['a']=!![];const _0x4ddaf1={};_0x4ddaf1['t']=_0xd9b6d6(0x2c0)+'\x20—\x20разог'+_0xd9b6d6(0x34c)+_0xd9b6d6(0x4c3)+_0xd9b6d6(0x2a2)+_0xd9b6d6(0x6f5),_0x4ddaf1['a']=!![];const _0x5a6764={};_0x5a6764['t']=_0xd9b6d6(0x5b2)+_0xd9b6d6(0x5ea)+_0xd9b6d6(0x6d0)+'задержат'+_0xd9b6d6(0x5d9)+_0xd9b6d6(0x2df)+'ь.',_0x5a6764['a']=!![];const _0x58c65f={};_0x58c65f['t']=_0xd9b6d6(0x5c2)+'прекрати'+_0xd9b6d6(0x1b4)+'ие\x20дейст'+_0xd9b6d6(0x59a)+_0xd9b6d6(0x6c8)+'к\x20обычно'+_0xd9b6d6(0x1e5)+'.',_0x58c65f['a']=!![];const _0x35e831={};_0x35e831['t']=_0xd9b6d6(0x30a)+_0xd9b6d6(0x446)+'«Уничтож'+_0xd9b6d6(0x570)+_0xd9b6d6(0x51d)+_0xd9b6d6(0x56b)+'».',_0x35e831['a']=![];const _0x4ee744={};_0x4ee744['t']=_0xd9b6d6(0x2c0)+'\x20означае'+'т\x20«Защит'+_0xd9b6d6(0x52d)+_0xd9b6d6(0x6b4)+_0xd9b6d6(0x13e)+'».',_0x4ee744['a']=![];const _0x4ded1b={};_0x4ded1b['t']=_0xd9b6d6(0x132)+'начает\x20«'+_0xd9b6d6(0x241)+_0xd9b6d6(0x50d)+_0xd9b6d6(0x325)+_0xd9b6d6(0x1d7),_0x4ded1b['a']=![];const _0x328e4c={};_0x328e4c['t']='Жёлтый\x20к'+'од\x20(ЖК)\x20'+_0xd9b6d6(0x490)+_0xd9b6d6(0x477)+_0xd9b6d6(0x25e)+_0xd9b6d6(0x40a)+_0xd9b6d6(0x251)+_0xd9b6d6(0x4e9)+'е.',_0x328e4c['a']=!![];const _0x591314={};_0x591314['t']='Красный\x20'+_0xd9b6d6(0x6e3)+'\x20—\x20военн'+_0xd9b6d6(0x4e7)+'ение,\x20гр'+'аждански'+_0xd9b6d6(0x58a)+'ено\x20поки'+_0xd9b6d6(0x2a3)+'ытия.',_0x591314['a']=!![];const _0x18006c={};_0x18006c['t']='Комендан'+'тский\x20ча'+_0xd9b6d6(0x3b0)+_0xd9b6d6(0x696)+_0xd9b6d6(0x323)+_0xd9b6d6(0x445)+_0xd9b6d6(0x245)+_0xd9b6d6(0x5b0)+_0xd9b6d6(0x3b9),_0x18006c['a']=!![];const _0x412fb7={};_0x412fb7['t']=_0xd9b6d6(0x337)+_0xd9b6d6(0x2b7)+_0xd9b6d6(0x3d4)+_0xd9b6d6(0x6aa)+_0xd9b6d6(0x624)+'жиме\x20бое'+_0xd9b6d6(0x2f9)+_0xd9b6d6(0x2e0),_0x412fb7['a']=!![];const _0x576eb7={};_0x576eb7['t']=_0xd9b6d6(0x48e)+_0xd9b6d6(0x3d6)+'ает\x20полн'+_0xd9b6d6(0x3f5)+'ое\x20полож'+_0xd9b6d6(0x100)+_0xd9b6d6(0x564)+_0xd9b6d6(0x3c8)+'.',_0x576eb7['a']=![];const _0x3935ee={};_0x3935ee['t']='Во\x20время'+_0xd9b6d6(0x139)+_0xd9b6d6(0x64c)+_0xd9b6d6(0x39e)+_0xd9b6d6(0x10d)+_0xd9b6d6(0x516)+_0xd9b6d6(0x27a)+_0xd9b6d6(0x306)+_0xd9b6d6(0x69d)+'.',_0x3935ee['a']=![];const _0x32be78={};_0x32be78['t']='Идентифи'+_0xd9b6d6(0x17e)+_0xd9b6d6(0x640)+_0xd9b6d6(0x4d8)+_0xd9b6d6(0x1b8)+'\x20дивизии'+_0xd9b6d6(0x597)+_0xd9b6d6(0x142)+_0xd9b6d6(0x1aa),_0x32be78['a']=!![];const _0x2ee1d1={};_0x2ee1d1['t']='В\x20обозна'+_0xd9b6d6(0x2d2)+_0xd9b6d6(0x246)+_0xd9b6d6(0x253)+'MPF»\x20ука'+'зывает\x20н'+'а\x20принад'+_0xd9b6d6(0x42f)+'\x20к\x20Гражд'+_0xd9b6d6(0x69e)+_0xd9b6d6(0x66d)+_0xd9b6d6(0x49c)+_0xd9b6d6(0x2f2)+'\x20/\x20MPF).',_0x2ee1d1['a']=!![];const _0x5afb03={};_0x5afb03['t']=_0xd9b6d6(0x179)+'CT»\x20в\x20ид'+_0xd9b6d6(0x5e7)+'торе\x20обо'+'значает\x20'+_0xd9b6d6(0x307)+_0xd9b6d6(0x527),_0x5afb03['a']=!![];const _0x375130={};_0x375130['t']=_0xd9b6d6(0x57a)+_0xd9b6d6(0x6fb)+'меть\x20при'+_0xd9b6d6(0xe5)+_0xd9b6d6(0x67e)+_0xd9b6d6(0x451)+_0xd9b6d6(0xcb)+_0xd9b6d6(0x1c6),_0x375130['a']=!![];const _0x3370f5={};_0x3370f5['t']=_0xd9b6d6(0x567)+_0xd9b6d6(0x239)+_0xd9b6d6(0x348)+_0xd9b6d6(0x4e1)+_0xd9b6d6(0x5c0)+_0xd9b6d6(0x192)+'начения\x20'+'и\x20может\x20'+_0xd9b6d6(0x29d)+_0xd9b6d6(0x3b6),_0x3370f5['a']=![];const _0x4ddb0b={};_0x4ddb0b['t']='Юниту\x20ГО'+_0xd9b6d6(0x28e)+_0xd9b6d6(0x3aa)+_0xd9b6d6(0x5e3)+_0xd9b6d6(0x43e)+'з\x20выданн'+_0xd9b6d6(0x1bc)+_0xd9b6d6(0x6e4),_0x4ddb0b['a']=![];const _0x52846a={};function _0x4753(_0x221ba1,_0x519ca7){_0x221ba1=_0x221ba1-(-0x34b*-0x5+0x234+-0x11e4);const _0x1b3195=_0x4185();let _0x5ab84b=_0x1b3195[_0x221ba1];if(_0x4753['bwYhVF']===undefined){var _0x4aec14=function(_0x241a9e){const _0x484594='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x21e683='',_0x458a80='',_0x3885ce=_0x21e683+_0x4aec14,_0x28f73e=(''+function(){return 0x1*0x23dd+-0x11ef*0x2+0x1;})['indexOf']('\x0a')!==-(-0x1c3b+-0x88d+0x24c9);for(let _0x337b39=-0x2329+-0x20+0x3*0xbc3,_0x15661b,_0xbccb8c,_0x4fa059=-0x35*-0x11+0xcca+-0x1*0x104f;_0xbccb8c=_0x241a9e['charAt'](_0x4fa059++);~_0xbccb8c&&(_0x15661b=_0x337b39%(-0x1438+0x2c2+0x117a)?_0x15661b*(0xb*0x2f2+-0x3eb*0x1+-0x21*0xdb)+_0xbccb8c:_0xbccb8c,_0x337b39++%(-0xe6b*0x2+0x14c8+0x812))?_0x21e683+=_0x28f73e||_0x3885ce['charCodeAt'](_0x4fa059+(0xb*-0xe3+0x26a*0xb+0x1*-0x10c3))-(-0x3b*0x95+0x1ded+0x474)!==-0x1e*0x148+0x223a+0x436?String['fromCharCode'](0x199+-0x11*-0x5b+-0x6a5&_0x15661b>>(-(0x271+-0x10d6+0xe67)*_0x337b39&0x246b+-0x1c0c+0x1*-0x859)):_0x337b39:-0x1942+-0xa28+0x236a){_0xbccb8c=_0x484594['indexOf'](_0xbccb8c);}for(let _0x394e11=-0x577+0x13*0x62+-0x1cf*0x1,_0x4e327f=_0x21e683['length'];_0x394e11<_0x4e327f;_0x394e11++){_0x458a80+='%'+('00'+_0x21e683['charCodeAt'](_0x394e11)['toString'](0x4e1+0x1ebf+-0x2390))['slice'](-(-0x1*-0xb89+-0x4d2+-0x6b5));}return decodeURIComponent(_0x458a80);};_0x4753['gLaJRD']=_0x4aec14,_0x4753['TTbWNG']={},_0x4753['bwYhVF']=!![];}const _0x1ccd94=_0x1b3195[0x13d6*0x1+-0x2*0xd8d+0x744],_0x14e091=_0x221ba1+_0x1ccd94,_0x4d6abc=_0x4753['TTbWNG'][_0x14e091];if(!_0x4d6abc){const _0x13460f=function(_0x2252a9){this['THoYEd']=_0x2252a9,this['DwCiio']=[0x2335+0xe*0x24b+-0x434e,-0x23ee+-0x1004+0x33f2,-0x1e8f+0x5b5*0x1+0x18da],this['cgNlYP']=function(){return'newState';},this['cPGvuU']='\x5cw+\x20*\x5c(\x5c)\x20*{\x5cw+\x20*',this['pMIHea']='[\x27|\x22].+[\x27|\x22];?\x20*}';};_0x13460f['prototype']['qyetDZ']=function(){const _0x2cf8e3=new RegExp(this['cPGvuU']+this['pMIHea']),_0x4036b6=_0x2cf8e3['test'](this['cgNlYP']['toString']())?--this['DwCiio'][0x239*-0x7+0xff9*0x2+-0x1062]:--this['DwCiio'][-0x1349*0x1+0x412*-0x9+0x37eb];return this['hSQQGa'](_0x4036b6);},_0x13460f['prototype']['hSQQGa']=function(_0x145c8d){if(!Boolean(~_0x145c8d))return _0x145c8d;return this['EJicft'](this['THoYEd']);},_0x13460f['prototype']['EJicft']=function(_0x5c8fd9){for(let _0x119e10=0x199*0x7+0x1a*0x17+-0xd85,_0x1daf28=this['DwCiio']['length'];_0x119e10<_0x1daf28;_0x119e10++){this['DwCiio']['push'](Math['round'](Math['random']())),_0x1daf28=this['DwCiio']['length'];}return _0x5c8fd9(this['DwCiio'][0x3*-0xaab+-0x2*-0x836+0xf95]);},(''+function(){return-0x1b1+-0x1e4d+0x1ffe;})['indexOf']('\x0a')===-(0x6*0x5df+0xcb3+-0x2*0x17f6)&&new _0x13460f(_0x4753)['qyetDZ'](),_0x5ab84b=_0x4753['gLaJRD'](_0x5ab84b),_0x4753['TTbWNG'][_0x14e091]=_0x5ab84b;}else _0x5ab84b=_0x4d6abc;return _0x5ab84b;}_0x52846a['t']=_0xd9b6d6(0x57a)+_0xd9b6d6(0x430)+_0xd9b6d6(0x313)+'\x20приказы'+'\x20вышесто'+_0xd9b6d6(0x4c5)+_0xd9b6d6(0x453)+'\x20если\x20он'+'и\x20не\x20про'+_0xd9b6d6(0x272)+_0xd9b6d6(0x187)+'.',_0x52846a['a']=!![];const _0x42beeb={};_0x42beeb['t']='Применен'+_0xd9b6d6(0x5d1)+_0xd9b6d6(0x605)+_0xd9b6d6(0x118)+_0xd9b6d6(0xf3)+_0xd9b6d6(0x3b5)+_0xd9b6d6(0x5c7)+'.',_0x42beeb['a']=!![];const _0x992a31={};_0x992a31['t']=_0xd9b6d6(0x34f)+_0xd9b6d6(0x3fb)+_0xd9b6d6(0x137)+_0xd9b6d6(0x2ca)+_0xd9b6d6(0x175)+'ать\x20прич'+'ину.',_0x992a31['a']=!![];const _0x21dacf={};_0x21dacf['t']=_0xd9b6d6(0x57a)+_0xd9b6d6(0x6d3)+_0xd9b6d6(0x105)+_0xd9b6d6(0x487)+_0xd9b6d6(0x442)+_0xd9b6d6(0x269)+_0xd9b6d6(0x625)+'з\x20причин'+'ы.',_0x21dacf['a']=![];const _0x2943fc={};_0x2943fc['t']=_0xd9b6d6(0x628)+_0xd9b6d6(0x629)+'аве\x20прим'+_0xd9b6d6(0x211)+_0xd9b6d6(0x697)+'юбому\x20гр'+'ажданско'+'му\x20без\x20о'+_0xd9b6d6(0x428)+'.',_0x2943fc['a']=![];const BANK_EXTRA=[_0x3bba58,_0x10486d,_0x359ee1,_0x4fdac6,_0x499ed6,_0xd9df31,_0x161132,_0x2bc1f9,_0x3ba5c4,_0x40d871,_0xe56535,_0xc03e4c,_0x4e102f,_0x268e19,_0x56ce50,_0x5150b8,_0x14cc13,_0x2a17f5,_0x1c96c9,_0x52cd3e,_0x48ab77,_0x5e3fce,_0x16b1cc,_0x586722,_0xa7c0f3,_0x3b4ca3,_0x4ddaf1,_0x5a6764,_0x58c65f,_0x35e831,_0x4ee744,_0x4ded1b,_0x328e4c,_0x591314,_0x18006c,_0x412fb7,_0x576eb7,_0x3935ee,_0x32be78,_0x2ee1d1,_0x5afb03,_0x375130,_0x3370f5,_0x4ddb0b,_0x52846a,_0x42beeb,_0x992a31,_0x21dacf,_0x2943fc],_0x47b111={};_0x47b111['t']=_0xd9b6d6(0x689)+_0xd9b6d6(0x4a6)+_0xd9b6d6(0x364)+'ил\x20комен'+_0xd9b6d6(0x3d3)+_0xd9b6d6(0x120)+_0xd9b6d6(0x1f4)+_0xd9b6d6(0x2e4)+_0xd9b6d6(0x64a)+_0xd9b6d6(0x5f8)+_0xd9b6d6(0x37a)+'е\x20для\x20пр'+_0xd9b6d6(0x682)+_0xd9b6d6(0x5ee)+_0xd9b6d6(0x1ba)+'вня\x20нака'+_0xd9b6d6(0x12b)+_0xd9b6d6(0x51a)+_0xd9b6d6(0x28f)+_0xd9b6d6(0x1e3)+_0xd9b6d6(0x672),_0x47b111['a']=!![];const _0x243650={};_0x243650['t']=_0xd9b6d6(0x4b7)+_0xd9b6d6(0x3c3)+'казывает'+'\x20вооружё'+_0xd9b6d6(0x46d)+_0xd9b6d6(0x68b)+_0xd9b6d6(0x431)+_0xd9b6d6(0x654)+_0xd9b6d6(0x4ce)+_0xd9b6d6(0x518)+_0xd9b6d6(0x64e)+_0xd9b6d6(0x677)+_0xd9b6d6(0x488)+_0xd9b6d6(0x489)+_0xd9b6d6(0x31f)+'ром\x20по\x20у'+_0xd9b6d6(0x68d)+'ю.',_0x243650['a']=!![];const _0x52da9b={};_0x52da9b['t']=_0xd9b6d6(0x15f)+_0xd9b6d6(0x41a)+_0xd9b6d6(0x4ab)+_0xd9b6d6(0x664)+_0xd9b6d6(0x513)+_0xd9b6d6(0x1c9)+_0xd9b6d6(0x1c7)+'\x20уместно'+_0xd9b6d6(0xec)+_0xd9b6d6(0x46f)+'(ORANGE)'+_0xd9b6d6(0x3b3)+_0xd9b6d6(0x205)+_0xd9b6d6(0x541)+_0xd9b6d6(0x31a),_0x52da9b['a']=!![];const _0x12667c={};_0x12667c['t']=_0xd9b6d6(0x317)+_0xd9b6d6(0x3ed)+_0xd9b6d6(0x410)+'Ь»\x20приме'+_0xd9b6d6(0x678)+'ражданин'+'у,\x20лишь\x20'+_0xd9b6d6(0x13c)+'корбивше'+_0xd9b6d6(0x17c)+_0xd9b6d6(0x52e)+_0xd9b6d6(0x411)+'х\x20наруше'+'ний.',_0x12667c['a']=![];const _0x363900={};_0x363900['t']='За\x20перво'+'е\x20мелкое'+'\x20нарушен'+'ие\x20(напр'+_0xd9b6d6(0x3b7)+_0xd9b6d6(0x635)+_0xd9b6d6(0x458)+_0xd9b6d6(0x406)+_0xd9b6d6(0x4bb)+_0xd9b6d6(0x292)+_0xd9b6d6(0x3f2)+_0xd9b6d6(0x5f4)+_0xd9b6d6(0x599),_0x363900['a']=![];const _0x2a0f06={};_0x2a0f06['t']=_0xd9b6d6(0x6c5)+_0xd9b6d6(0x11e)+_0xd9b6d6(0x641)+_0xd9b6d6(0x4c0)+_0xd9b6d6(0x33d)+_0xd9b6d6(0x224)+_0xd9b6d6(0x50a)+_0xd9b6d6(0x571)+_0xd9b6d6(0x4b0)+_0xd9b6d6(0x16d)+_0xd9b6d6(0x1fd)+_0xd9b6d6(0x4c2),_0x2a0f06['a']=![];const _0x3cda93={};_0x3cda93['t']=_0xd9b6d6(0x1d1)+_0xd9b6d6(0x512)+_0xd9b6d6(0x4c4)+_0xd9b6d6(0x258)+_0xd9b6d6(0x5f9)+_0xd9b6d6(0x19e)+_0xd9b6d6(0x3db)+_0xd9b6d6(0x3f8)+_0xd9b6d6(0x600)+_0xd9b6d6(0x15e)+_0xd9b6d6(0x51f)+_0xd9b6d6(0x154)+'нестрело'+_0xd9b6d6(0x49e)+_0xd9b6d6(0x578)+_0xd9b6d6(0x43a)+'е.',_0x3cda93['a']=!![];const _0x20ab3f={};_0x20ab3f['t']=_0xd9b6d6(0x160)+_0xd9b6d6(0x630)+_0xd9b6d6(0x561)+'ПЕРЕХВАТ'+_0xd9b6d6(0x2b2)+_0xd9b6d6(0x22a)+'перехвач'+'ена\x20и\x20на'+_0xd9b6d6(0x604)+_0xd9b6d6(0x130)+'н.',_0x20ab3f['a']=!![];function _0x4185(){const _0x23075d=['0lxqV9ga0lJrJ9c30l3rJa','incu0l7rGDgc0ypqVYa','0jRqNTcuidqGkeC','Aw47y2HHCNm','ruvPy3m','0lxqTngb0ylqSTcWingb','x19WCM90B18','phrKpG','0lxrGnc20ltrKDc90l3rIW','0lJqVnc10l3qTDc90lJrJW','0jRqVTc0idu5nca','y2XHC3m9iNa','ruXmt1CPinc+','0jxqMTcH0kpqOsdqNDcq','rwHxq24','0yFqTDc90lJqTsdqVTc0','0jprGncW0lBqTncW0l3qUa','0l3qVIdqT9cW0yhqSnc0','0ydqVTgc0lJqSTc70lxqVq','Cwfvrfq','0yhqVnc+0ylrGnc10l3qUa','0l/rGnc+0lZrI9gc0yWG','incX0yVrGTgmingd0lO','0yVqV9c+0lVqVDc10l3rIW','0ylrGnc40ydqVTcY0ldqVq','Bwv0yq','0yWG0l/qTDga0lxqTncW','CMvWzwf0','pc90zd48l3q','0lprGncW0l3qUngh0lJqSG','0ypqTTc40luG0lOG0lS','zMfPBa','0lxqVDc40lGG0ydqTDcZ','0l/rGnc+0lhqVTcY0ldrGG','Aw4Ty2LK','0yuG0l/qVTc70l3qVTc8','0l4G0lpqVTga0l7qTngd','0ldqVDgb0lRqVTc5incE','pGOGicaGica','0ltqVTc/0yprGDgc0lJqVa','0yeG0l7rGngd0lBqUnc1','8j+FOIdqOTc10yhrGIdqVW','0l7qTngh0lJqVDgp0ylrJa','t0zdicJqVTge0lG','wMXNvLm','ruXmt1CPiokaLa','l2rPDJ4kcIa','0kFqTDc70l7qSTc10lOG','nde3mdaZB2zUs2zS','0j4G0ltqTDc50yhrGTcY','0jRqVTc0idq4oca','CMvXDwvZDa','zxnnCxG','l3rKpJX0zd4','qwTft2G','DhH0','rhPPB3q','Ahr0Chm6lY8','uMD6Au0','0ltqTDc70zhqVDc90yprJG','uhLvCxm','0l7rGngd0lBqUnc10lWU','0ldqUTc+0lZqU9c10l3qUa','phrHyMXLpGO','A3DPB2K','0ydqVTgc0l7qUTc+0lVqVG','C2XPy2u','0lBqSnc9WRSU','AxPLoJLWDdS','0l3qTsdqSDc+0lVqTDc1','ywDYzwu','mtaTmYdqVTc30l0','WQVqNDcW0yFqSngc0yWG','0lKG0l/qVTc30lJrHTc4','DgvZDgXPBwK','C3rHDhvZ','0jxrGDc70lGG0yBqTDc7','0l7qSTcW0l0U','mtaTotCG0l7qTW','0ydqVDgd0ylrJngb0y8G','0jJqOncE0jlqKncD','DxjS','mtaTnYdqVTc30l0','0jRqNTcuideYinc+','0yJqUngfinc/0l4G0lC','0luGWQVqV9ga0ldqSTc0','v091DKW','0l7qSTc40ylrJcdqUca','0l7qSDc40ylrGDgpinc/','DNPNsgm','0lZqVTc20lxrGIdqUncZ','0yNqUngc0laG0l7qV9ga','C2vS','iJ48l2rPDJ4','0liG0jdqVDgc0lGT0j0','0lJrKDc8ic8G0yhqSG','uM90u0q','CMvXDwvZDey','y2f0y2G','0yJqUncX0l7qUJWVDa','DgvZDa','mtaG0lZqUnc90yprGG','0ylqSdOGuKnuia','WQVqN9c+0ltqUTga0lxqVW','0l7qTcdqUTc+0l3rGTga','0l3qVTc1inc80lxqVDgo','0lRqVTc0icJqMTcAkq','0ydqVTcY0lRqUc4','0jRqVTc0iduWnsa','zw5JAgfUz2u','0lxqV9c70lxqVDc40luG','Aw50CM9uAw0','0jRqVTc0ide4nYa','z29Yzg9Uigy','WQVqNTga0ypqTTc40luG','4PUuincI0jxqODcIincD','0yVrHDc+0lqG0lJqTYa','0ylqSngg0lJrJIaO0lS','DgLTzw91Da','B3v4l2v4zwm','lYdqSTc10ydqVDgd0yi','ruqPinc+0lFqVDcW','Bw1HswG','0kdqSnc90lm6idXI','0lJrHs4','0khqVTcZ0lVqSngb0l3qVG','pTcB0lJqVnc40yiG0l4','Dgq+phrKpG','0yJqTDc90lJqUsdqVDcW','oYi+0khqU9gd0lBqSq','0l7qSDgp0lFqSnc9inc4','0jJqL9cE0jVqMncG0j7qKG','0ydqVTcY0l7qTnc40ylrGq','4PYfincF0ydqSncY0ltqSa','y2fJAgu','0lZqUnc90yprGTglinga','i3nJCMvLBI0','AwHnAMm','0ltqSngc0yWG0lxrKs4','y2HLyxrLza','0yBqUngoksdqVDcWia','0ldrH9cW0lxrGIdcQ9cx','zgLZCgXHEq','mtaTmZiG0l7qTW','0l/qSngc0ydrG9c70lJrGa','0ldrGTgc0lxrGDgc0ldrHG','4OcuideWinc80lJqVq','inc+0l/qSngb0l3qVTgb','mc0Xmdm8l2G','4Ocuingd0lhqUnc50yhrGG','0lpqScbtvsdqSTc/','u3rYAw5N','lwjYzwfRoMi','ChDSu08','inc40lCG','DMvYBgf5','0yZqUTc+incY0l4G0li','0ylrJcdqVDc1inc/0l4','0ypqU9gm0ylqSngcinc3','Bg9N','mNWZFdr8mxW','DMDcrMK','EKfesNm','0ylrJcdqV9ga0lJqS9c+','inc90laG0ldqVnc/0ym','inc90laG0ltqTDge0lu','ingb0lxqSDc1ingb0ya','0ldqVDc90yVqVnc4inc/','0ltrGTcY0lxrGnc20ltqTq','A0XqDKi','BhzS','pTcy0klqNTctincF0ka','C3r5Bgu9iMy','inc+0lhrITgp0llqUngc','sefyAMy','y2HLy2TLza','0yJqUncX0l7qUIaO','wwXzDMm','inc10zeU','0lxqU9cWicJqODcN0j4','0lFqVnc10ydqVDc+ingd','DwW+cIaGica','0l7qTnc/0lJrGDgminc/','Afn2v2q','Aw5Uzxjive0','inc/0l4G0lBqTDc70la','inc+0lhrJ9c30ldqVsa','0lhqVTc5ingc0ydqTDcY','0lWG0ylqTDc80ldqVc4','y2XHC3nmAxm','zg9Uzu1ZzW','0l7qU9c10lWSinc+0yi','inc60ldqTTc00yVqUsa','0lxqVDc40luG0yeG0l8','r05HExe','mtaTmcdqVTc30l0','0lZrIY4','AwLTqKO','0l3qVTga0lJrGnc+0llqSa','idX0CJ48Dgq','0liG0khqP9cE0j/qKca','BwLU','0lJrH9c10yhrGTcY0l4G','vxb5t3y','0llrI9gf0l7qTcdqUnc3','psjJB2XVCJO','0lBqTncW0l3rGDc60lJqTq','AgLKzgvU','0lJqVnc10l3qTDc90lJqTq','0yhrGTc4incY0yVrInc1','0lRrGTc90l7rGDgc0yWG','0y4G0l3qTDc00llqUnc2','0ltqVTc6l9c+0lRqVTc9','0lZqTDgaingb0lxrGDgb','0l3qSnga0ypqTTc10l0G','0kdqTDc60ydrG9gcicG','0yhrJY4','0yVrGTgmingb0l7rGncW','yNv0Dg9UigK','incY0l7qVTga0ypqTTgr','0l3qScdqVTc30l3qSnc6','0ldrH9cW0lxrGIdcQ9cs','nZK4nZyXn3POqMPjBG','0yWG0lhqTDc30l7rGngd','0juG0khqLncq0j0Gka','ingh0ldrGsdqV9c+0ye','0yFqSngb0laG0l/qVIa','0lJqSTc90l7qTsdqVDcW','r0n1zKG','C2nYzwvUlxC','y3vVqMW','0llqSnc90lJqTsdqT9cW','0lGG0l/qVIdqV9ga0lG','D2noshK','uKvftIKG4Ocuia','0ldrH9cW0lxrGIdcQ9cA','0lFqSnc90lJrJYWG0la','CgfKu3rHCNq','m3WYFdf8nhW','ingb0ltqTDga0lBqUncY','0ydqTDc60ydqSngc0lJrGG','inc30ldqTnc10ydqTTcW','0y8G0lprGncW0lBqTncW','0j7qOTcr0j7qMsdqVTc3','CMXHEq','0luG0llrI9c/0l7qU9c9','0j7rGTc80lxqVDc40ylrJa','vwnluxa','0ltqScdrGDc+0ylrGngd','0laG0ypqUTcW0lFqSnc9','inc60l7qVnc10l3qTncW','cIaGicaGidW','0ldrGsdqV9c+0l3rJ9c7','0yprGDgc0l3qVIdqVTgb','zxjY','inc/0l7qT9c40yBqUngo','incYincX0ldqT9c1lG','0yFqTDc8ifjdvc4','Aw4TAwrLBNq','0ltqTDc70lxqVDc40y8G','0liG0j3qTDc60yhrG9gb','t2v0ALO','u1fzAu0','AwrLBNq','B2zMC2v0v2K','0lpqVTcY0l7rGcdqSIa','0lVrJcWG0lhqTDc3ia','qMzVqLm','tMfLCK4','0khqOTcv0kdqMncB0jJqLW','0liG0yhqTDga0ylqUnge','B1DOrfi','0l4G0yhqSTc+0lxqVngd','0lxqVDgcingb0ytqVTga','0ltrJ9gc0yhrJYdqSIa','B1bsBMS','Dg9Nz2XL','0ypqTTc10l3qScdqVTcZ','r3fksMe','DgfIBgu','DxjNzw50','0lGSingh0lxqU9c+0li','uenvincY0l/rGncW','0ldqTngl0llqSngc0yWG','0j/rGnc10llrI9gi0lxqVq','0ylcUY4','ywrK','0ypqTTc40lxqVcWG0yy','0j/rGnc4inc+0lhqVDcW','0j/qTDga0lxqTncW0yFqSa','yMfYBMv5igm','0jZqSnc60yhqUnc80ldqUW','qxvKAw9dB24','0laG0ltqVTc70lBqVDcW','0l7rGsdqVDcWinc/0l4','terkDhC','ks5WBMCIige','0y/qSTc70lxqVsaXma','tgzJD1e','0l7rH9c40lKU','0jRqVTc0idqXnsa','0l/qTDga0lxqUTc70y7rHW','0ylrGDgpingb0l7rGncW','0llqVSk7lG','Awq9iNi','yMfKx3jHBMS','0l3qUngp','inc/0ydqVTgf0l7qTTc0','pTcG0ldqVDcZpc90','0ydqTDc90lJrJIWG0yi','0lFqSnc9ingd0lRqSnc3','0ydrG9c00l3qUnc60l7qSG','qMT6tuq','0llqSnc90lJqTsdrHTc1','0kFqSngb0ylrJcdcQ1i','0y7qVDc40ylqVTcYlG','CeXIwe4','0lZrGYdrGDc+0ylrGngd','lwjVDhrVBtO','0lRqSngc0l7rGcdrJTc9','0yFqVDgd0y4G0lBqUnc3','kcKG','0llqUngi','cIaGica8zgK','0ydqTDgj0ldqTDgclG','0lhrI9gc0yWG0l7qSDgk','0lFqSngc0lxqVcaXma','At7qN9ga0lGG0l/rGa','0yiG0yprGDgc0ldqSTgd','AKjlswm','inc90luG0yhqVTcY0l8','yKDYqLO','8j+uTcdqL9cW0ytqUnc60ye','0yZqVDc+0lKG0l7rGDgc','DwjIywDL','thLfEvi','DgfIBgu+cIa','ywXOB3vU','l09cuY9prKm','inc40lZqTDc10yiG0lC','0llqVDc10yhqTDc90ySG','0lxrGIdrGTc1inc20lu','Aw50CM8GlNC','0l4G0y3rGTc+0lZrGYa','BMfTzq','inc4ingc0l7qU9gm0lO','Bhrqq0O','CMv0DxjUicG','0lJqUDgb0ylqSTc+WRSU','0ylrG9cW0yBqUngpinc/','icaGica8Dhi','0l7rGsaXmc03oa','0yJqTDgb0ylqSTc40y8U','0lJqUdWVDgq+pa','0klrGnc10llqVTcZ0laS','0y3rGTc+inc30ldqV9ga','D2fPDe1ZzW','Aw52ywXPza','0lKG0lRqVTc80lhqUnc9','0lJqTs4','inc30ldrGnc10lpqUngb','Dci+0jtqVTc60ypqVa','y2HHBMDL','0lGG0ydqSnc90lpqSc4','inc/0ydqUncZ0l7rGTc+','zv9TywLUx3m','Bgv0DgvYlxm','0yZrGDgpinc/0l7qU9c9','0j/qKcKG0l3qSngf0l4','0lxrGncW0ylqVTga0ymU','mtzyEKLZugK','CMfUzg9T','vKLZA3y','0ylrJcdrGTc10lRrG9gj','0l/qVTc70l7qTTc10l3qUa','zwLUzxi','rej1teK','0lFqVDcW0yFqTDc90lJqTq','ic8GsI5dtuq','0l3qVTcZ0l4G0yprGnc+','0jJqODcF0j7qM9cD0jJqOG','0l7qUsdrJDc60lJqV9c4','zxruCvq','0lprGngd0lFqScdqV9c+','BgvUz3rO','veDSs04','incG0jxqL9cJ0jVqRncI','zgDnA0S','ica8yNv0Dg8','0laG0lZqTDgb0ylqVSk7','0lVrJ9gc0yWG0yhqVTgc','0yhqU9gd0lBqSDc1lG','inc+0ydrG9c20lJqTDc8','0lxqVDc40luG0llqUTc7','idy0n0uPingb','mtaTotGG0l7qTW','0ytrGnc+0llqUTc4inc4','0l3qUnc1ic8G0l3qSa','EKLfB2y','0yhqU9c+incY0l7qV9ga','0yhrGTc+WRSU','C2HPzNrlzxK','0j/qVTgb0lVqTDc00l7qSG','0jlqVTc/0ydqVTgb0l7qSG','y2HLyxq','0lFqSTcW0l3qUngoingo','wMLjAM8','ChG7iJ7qNDcv0jO','0lxqVDc40lxcUY4','qw5XwLC','0ylqSnc10ylrGDgpidW','y2S9iNbPy2S','4Ocuinc+0lprGncW0lhqUW','0ylqTDc70yWU','EKnRqNy','0y/rGTgmingc0l7qU9gm','jMnPzd0','DhjPBq','0yhqUngb0ylqTDc80l3qVG','0l7qU9c20l3rIYdrG9c6','0lVqUnc60llqUnc00ldrHG','wuTqwgW','0lKG0yhqU9gd0lBqSDc1','0yZqVDc+inga0ldqT9ga','ugH1C3e','AgfYza','mNWXFdb8nhW','0l/rGnc4inc/0ydqVTcY','Dg9gAxHLza','yuDry3O','yxnZpsjWlxm','0ylrGnc+0lVqTDc8lca','yLj0rgq','0lGG0j3qTDc60yhrG9gb','zgf0zq','inga0ldrGDgf0l7qTnc4','0lxqSTgl0yJqTDc90lJqUa','0lVqTsdrG9gb0ylqVDc+','z1HWsLm','zd7qNDc10lRrGDgd0ye','y29SB3i6iZG','Dg90ywW','l0Lou1aG4Ocuia','0l7rGnc+0l3rIYdcTYa','0y/qT9c4WRSU','z2fPBG','0lFqVnc10ydqVDc+0lKG','y2LUzZOXChG','t1vWs2u','0yWG0yBqTDc70yWG0le','zc1ICMvHAZO','wgHLDMK','0yhqU9c10lBqUTcWlG','C3r5Bgu','0ylqVTcY0lJrGTgm0yhrJW','icaGidWVzgK','mtaTmtaZWRSG','zd48l3rYpGO','4PUuincy0ltqTDc90ylqUa','0y/qT9gminc/0ydqTDga','0ldrGTc10lVrJnc90l7cUW','pTcN0lxrGDgc0l3qVTgb','jNjHBMS9','0jRqNTcuideYiokaLa','uK16r0q','0l7qTTc40ylrJcdqSTgb','0lxqVDgp0ylrJcdqVTga','0ldrHnc40lRrGDc40ydqVG','zgLVq29UDgu','0laG0j3qSnc00lFqVTga','0ylrGncW0l3rGDc/0l7rGa','0y/rGTgminc70y7qSDc+','pJXZCgfUigm','Dhi+cIaGica','0lxqU9gllG','zw50','0liG0l/rGnc10yhrGTgd','uePdtfu','0yhrGTgmicGXmc0','0yhrGTcY0lxqVDc90l7qSW','y2XZ','Dg9UlNbYAw0','0ydqUncZ0l7qSTc+0yaG','vvjSDKC','z28Iihn0EwW','inc/0ydqUnc60ldqTYa','0lJqUTcW0lFrIYdrGnc1','zxHWB25LBNq','CM91BMq','nxb4o3DVCMq','0j7qKDcD0kpqM9cy0klqRa','0la6ingg0lxqU9gmia','inc/0l7qU9c90l7rJDc6','C2nYzwvUlwm','0lZqTDgb0ylqScdqV9ga','icSGmtaTotK','0jRqNTcuideGkfi','0yhrGTgminc00l7qU9c2','0lJrJZWVzgL2pG','iokaLcdqVTc60ydrG9c2','mtaTmJaG4Ocuia','0l3qTsdrGDc+0llqV9cW','0laG0llqT9ga0yVqSTcW','iZHIotq5ztS','A3DWBNC','Dgv4Dc9WBge','0llqUTcWinc40ltqTDc9','uKvftIKGkYa','0lprGDgc0llqVIdrGsa','pc9IpI4G0j3qSa','0l7rIDgmWRSU','B1nNsgC','0l7qUngb0yJqTDgb0ylqSG','sxjjBKS','0j3qSngh0ldrGTgmincW','0llqUngc0yZrGDgpinc6','0ylqVIdqV9ga0l7qUngb','zd0ICq','incZ0ydqSnc20ltqSnc9','lK1qrI5sq1q','iokaLcdqSTgl0yhrGTga','incY0ydqTDc80lxqVDc4','0l7qU9c90l7qTsdrGncW','imkR0jlqVTc30lZqVTc2','pTcA0l7qVDgc0ydqVTc7','r2znvey','DMLZAwjPBgK','mdmG0lFqSncY0lxrGa','y29UDgfPBNm','0l3rI9c80lGG0l/qVIa','0l7qTsdqV9cW0ylrGngd','CMvHAY1HBgW','ingh0ldrGDgc0yWGWQS','DJ4kicaGidW','0lxrInc10l3qVIdqT9cW','DhPOwNK','0l3qVTgb0lJrGTgminc/','mIWG0jRqNTcuidu','BwHvELO','rxHuDge','0j7qK9cB0jdqODcy0klqRa','0j/qTDga0lxqT9cW0lprGa','B29NBguUy28','0l7qSTc90l7rGDgc0yWS','0lFqScdqVDcW0ydrG9gi','0lJqVDcW0yBqUngoinc4','0lRqSngfingb0llqVTc4','0lJqUTcW0lOG0l3qTDgc','4Ocuinc90ldrGngd0yJqUa','zw5fBgvTzw4','0jRqVTc0iduWnvm','s05Nrvm','uenvidaXinc8','0jFqSnc/0ydqVTgbinc8','incY0yVrInc10yhrGTc+','0jRqVTc0idm5mca','0y3rGTc+0lZrGYbdsq','0yVqSTcW0lxrGTgb0y/cUW','CJ4kicaGidW','z1HouKq','incW0lRrGTc40llqVDc+','0ydqTDc20lJqVncW','DNfhuey','0ylqUncY0l7rGnc10yFqSa','iNr5CgvKvgK','0lJrH9c40l3qScdqSIa','zgvZDgLUyxq','0kNqMncIinc+0lFqVDcW','mc48l2XPpGO','0ylqSngg0lJrJIdrJTc9','Dgq+','0llqVTcX0l7qTnc90l4G','0lVqUc4','0j3qLsdqODcu0jdqNsa','0lZqUnga0l7qSTcW0l0G','BNrYBW','0llqSnc90lJqTsdqUnc7','0ldqTnc60lGGlYdrGq','0yhqVTgf0ydqSnc90y/rGG','Avb4DvO','0l3qScWG0l7qTTc40lq','0lxrGTcWpc90zd4','C3bSAxq','0lJqVDgd0ylrIY4','0l7qTTc10yiG0lprG9c7','q2v2qxO','B0nAwu0','ALPqENO','rwjbqNi','mhb4oYi+0j/rGa','0ylqTDgb0yiG0yhrH9c4','inga0ldqT9ga0lxrInc1','0ltqU9c10l3qVDc+0lKG','0l4G0l/qVTga0y/qTnc6','C2f3Dg9VDgG','0yprGnc+0llqTDc90yWG','0l3qSnga0yprInc10l3qUa','ywrwD0y','0ydqTDc80y8G0lBrKDc7','mteTotKG4Ocuia','C2nYzwvUlxq','mtaTncdqVTc30l0','0lxrGDgminc6inc+0l8','yMfKx2LKzw4','y2XHC3noyw0','zMXVB3i','0lhrI9gc0yWG0lVrJTcX','Av9Py2uZmta','0yhqU9gd0lBqSDglWRSU','0lVrJcWG0ltqTDc50ye','DM1hEuC','0ydqSnc20ltqSnc90yhqUG','0ltqSngc0yWG0ypqUTga','zMfis0O','C3bHy2LUzZO','mtrWEdSIpTcT','yuPUDfy','0lZqTDgb0ylqSc4','0ldqVDc40y7cUY4','0ytqUnc60yhqUnga0yprJG','D2fPDe5HBwu','ywrKrxzLBNq','0ydqSnc90lJrHTgdlca','0ldrH9cW0lxrGIdcQ9cF','0lxqTnc40l3qUngg0ySU','imkR0jlqSnc90ltqSnc7','BwjPBMuPo2y','WRSG0lVqVTcZ0lJrH9c9','D2vIA2L0qxu','0ylqScdqUngb0ylqTDc6','0llqVTgainc+0lpqU9cW','tMrrCLm','incA0ydqSngb0l3qVTcZ','0jdqOTcSiokaLcdqT9cW','pKnjrc3qUTcW0ya','0kWG4Ocuinc30ldqTnc1','0llqTDc00lxqVDc40lGG','yMX1CG','l2rPDJ4kica','DxnLCG','0ylqVTcZ0l4G0lRqVTc0','0kdqKncH0khqLDcV0klqRa','rJeY','z3vLBM0','BNvZC29U','0jRqNTcuideWmca','CMvZDwX0','mtbHA1nHzuq','Bg9HzgvYrMK','ingb0l7qV9ga0l7qSTc+','DgLTzw91De0','0ltqVDc40lOG0l7qSDgp','tuvrDKK','zw9JwuC','0ydqVTcY0ldqVsaO0ye','D3bXteW','Aw5JBhvKzxm','0khqOTcv0jRqM9cE','0ylrGDgpinc4idXI','0yFqTDc90lJqUcbdoq','C3rYAw5NAwy','0yWG0l/rGnc40lRqSnc3','rePHt2m','0ySG0khqSTc10ydrHDgh','0yhrGTc4incW0lZqV9gd','Egnrwvy','0ldqUDgc0luU','0l3qUdWVDgq+pa','0l7rGDc+0liG0l3qSca','zKv1Cee','zgf0yxnLDa','0lJqT9c8lG','0yprJTgb0y8G0yBqTDc7','0llqVDc+0yhrGTc4lG','0l3rJ9gc0lJrJIdrGnc1','AxPLoJeZChG','0l3qScdrGDc70ypqTTcX','0lpqVIdqV9ga0lxqTngd','0l7rGsdqVnc10yhrGTc+','zhjprMK','0l3qUnc90ymG0l/qVIa','4Ocuinc60ydrG9c/0l3qSa','lJWVC3bHBJ4','0lFqUmk7lG','zwXKCvK','0ydqTDc70yZqVDgl0lWG','sMHlq0C','0l7rGsdqVDcWinc+0yy','D2fPDenPza','B3b0Aw9UCW','DciGB25JBgK','B3rLy3rPB24','0l3qUnc1inc+0lRqVDcW','0yhqUTc1lcdqVTcX0yO','zwXPihzHBMm','nNb4oYiGywW','B2rLC3nHigm','zhrO','0llqVTc5incZ0l7rGTc+','inc00lxrGDgp0ylqUca','0yhqVDc+0lpqVIdqUTc+','s2DxEe8','pgrPDIbZDhK','0yeG0yhqVTgb0lVrG9c2','pc9IpJWVzgK','y3vYCMvUDfq','C2nYzwvU','oJu2ChG7Agu','ltJcUYdqSIdrGTc1','zwzHDwX0','4PYfincI0jxqODcIincH','0lprG9c70y/rGTgminc/','0ydqSnc90lmGknga0lu','0lOG0liG0l7qV9cW0ye','0yWG0yhqVDc+0llqSc4','0jRqNTcD0jlqNTczinc+','0lprGnc+0lFrIYdqVDc1','y2vPBa','incY0l7qT9c80l7qTTc9','wNHQzuu','Bhq9iIi+cIa','inc/0l7qVnc10yNqTDc9','nZOZmcWGu1u','tLnqiokaLcaXla','0yVqV9c+0lVqVDgp0ylrJa','0lJqUcdqV9c+0l3qSnc0','0llqVIdqSTga0lxqVngp','qLvZs0q','0jRqVTc80ldqVDc00l3qVG','0lJrGnc+0llqSnc90l4G','DJ4kcIaGica','0lJqSTcW0l3qUngolG','0ldqTDgclcdrH9gc0l4','0yhqU9c4ingd0yhrGTcW','tef5AuK','0khqLncq0j0','inc/0ydqUncZ0l7qSTc+','yMfZzq','4Ocuinc80lxqU9c60ldrJW','0jhqLcKUpc9SAq','0ldqTDgcinc/0lxrGnc1','0ldqVDc40y4U','0l7qTsdqVDcW0l/qSnc0','Bg9HzgvY','0ldqVs4','weXSr1q','DxrO','cIaGica','ywL0','WQVqN9c+0lVqVDgl0lKG','lhrYDwuPiJ4','0jRqVTc0idq4nYa','DhjHBNm','0lxqVDc40y8G0l/rGncW','D3jVBMC','0l7qSIdqVDcWinc70lG','0jFqSnc00lxrGnc20ldrGG','0lJrGDc/0l7qU9c90lxqVq','0jRqVTc0idKWnca','BM93','0jlqVIdqSTga0lxqVngp','0ytqUnc60yhqUnga0l7qSG','WQVqL9cW0yhqSnc00laG','0yFqUngpinc/0l4G0li','imkRmtaTnYWG','tuPQvem','0llqU9gp0lxrGTgb0y8S','mteTotKG0l7qTW','0l3qVTc80l7rH9c40y/qVa','CMvWBgfJzq','vMTPswe','0llqSnc9lG','DMjKDue','0yWG0l/rGnc40lpqVTcY','0l/qVTc/0yVrGTc60laG','sw5KzxG','ndC2mdHHv3bxB1q','0ylqUnge0lJqUTcW0ylqVG','y2HvC2HZnde','inc/0ydqVTc40lFqSTc1','CLfbze0','0l3qSngc0yWG0yhqUTc+','CMvTB3zL','DK1HrgW','0j/rGnc4incW0lRrGTc4','pc9KAxy+cIa','4OcuincY0ldqVDc00ldqUW','incD0ldqTnc30l7rGncW','C3rHCNrpDMu','DhLWzwruAxq','CfrXzeS','0l3qTDc90lJqUcdrGTga','y29SB3i','EcaWideWChG','0lJqT9c8WRSU','ue9tva','0luG0lhrG9c00yprGIa','uhHgBxu','0ydqUcdrGDc+0yxrGncW','0l7rGcdqV9c+ingd0ye','y2XPy2S','Cc1ZDwiIpTcD','0ltqSncY0ldrGTgminc9','0ldqSTgc0l7qVncW0ylqUa','DMfSDwu','0l3qVIdqVDcW0ydrG9gi','zvLpChC','yM90Dg9ToJq','WRCG0khqM9cJ0jBqKDcq','inc70lJqVnc40yiG0l4','C29U','0jprGncW0lhqUngc0yWG','mtaTosdqVTc30l0','yxbWBhK','0llqScaOq01ekq','sM9yyKK','Dw5HBNn3zxi','yxbWzw5Kq2G','l3mVquTMEwm','y29UC3rYDwm','0j7rGDc+0lhrI9c1inc/','0luG0l7qSDgj0lxrGDgc','y29UC29Szq','0l7qVnc70lxqVDc40luG','0j3qSnga0yprInc40ylqTq','0ldqVDgp0yiSinc90lu','oJeYChG7Bgu','0l7rGDc90l7qSTcW0l3qUa','z2LUlxrVCdO','zgL2','0lxqVTcZ0ydqSnc90lJrHW','0lVrG9c20lhrI8k7lG','Bg9HzgvYu3q','BIbJBgfZCZ0','4OcuincW0l3qVDgd0lVqUa','EhLNBgi','0l3qSdOGpgi+','A2v5','0lJrJYdrGTga0lxqSDgd','Axy+cIaGica','0jlqVTc/0ydqVTgb0ySG','0ydqTDcX0ypqTDgc0yhrJW','mtaTmsdqVTc30l0','B25UzMu','0lJqUDgb0ylqSTc+lG','iokaLcdqV9ga0lJqTncW','Dg9mB2nHBgu','0ypqT9c40ylqTsdrGDgc','sxvIrfu','0lVqSnc80lxqVDgc0laG','Dgv4Da','0laGlYdqS9ga0ldqTG','0llqVTga0ldrH9c40llqSa','0l3qTDc80lxqTnc70lxqVq','AxyGC3r5Bgu','BM9Uzq','0j/rGnc+0llqTDga0lRrGW','z3D4C3y','0ldcUY4','inc90lxqVnc10ltqU9c1','Aw9U','E30Uy29UC3q','oYdqSnc80l/rG9gc0lG','0yFqSngb0laG0lprGncW','mNWZFdr8mhW','C2v0vMfSDwu','wxPoCwO','0lZqVTc20lxrGIdqV9ga','iNaTAgvHzci','y2fQt20','0liG0l3qTsdqT9cW0l8','uxjHuKe','0ylrJcdqTTc40lVrI9c1','0ylqTDc70lxrGDc90yVrHq','kYKRja','0l3qVIdqSTgl0yxqVTc0','0y8G0lZqTDc00lJrHTc4','0ydqUnc90lJqVncW0y7rIq','C2nYAxb0lMC','y29WEq','ingb0l7qVTcX0yNqTDc9','0yeGkncA0kCPinc+','pTcy0ltqTDc90ylqUnge','lcbqq1uG4Ocuia','inc4inc/0ydqUncZ0l4','0l7qVDc10yyG0yhqSTgp','0lprGnc+0lFqTsdqUca','0l7qUs4','0lJqVnc10yaSincA0l4','B3v0','0lpqVTga0l7qTngdlG','o21HCMDPBI0','0l4G0lFqSngb0ldqTncW','mtaZksdrGncW0lC','0lJrH9c90yVqTsdqUTc+','yMfUBMvK','tuqG4Ocuidi6mW','0ydqTDc30ypqU9gm0ylqSa','0ydrG9c00l3qUnc6inga','vJbovtnxogG','0lBqTncW0l3qUnc9inc+','zw1LBNq','yNrLvKm','0ydqSngj0lxqVDc40luG','icaGicaGphq','0lRqSTc40ltqSngg0lJqUa','CxHzyLy','0l7rGTc60ydrI9gc0yWG','0l3qVTcY0lxqVDc40luU','zw5HyMXLza','C2nYzwvUlwK','yJK0owu7zM8','uKfor0uPiokaLa','r1zurxa','0lJqTncW0l3qUngpinc4','DxfzExy','0ltqSnc90ylrGDc60lJqUq','0l4G0lRqVTc00laG0jm','icaGicaGidW','0l7qTcdqVTc30l3qSngh','ic8G0ylqSnc6ingc','mtaTnZGG4Ocuia','o2XLDhrLCI0','0yJqTDc90laUincG0lu','WRSG0l7qT9c90ldrH9cW','0l3rHnc70lJqUTgc0ySG','0lFrGnc10yJqSnc10yiG','EgTMA3G','0yJrKDc7ingb0l4G0ye','yxnL','tenvzLO','zd48Dgq+','qw1Iu1y','A0PmAfu','pc9IpIdcTYdqMW','t1fwEwG','0lJqUIdqV9ga0lJqSDgl','0lxqVDc40luG0lJqTYa','icaGica8Ade','pc9ZCgfUpG','0l/rGnc10yNrKDc90l3qVG','0lVqVI4G0kdqTDc30ym','0luG0yhqU9c+0llqVIa','0llqTsdqTDc00lJqVDc+','Dg9tDhjPBMC','mtaTmIdqVTc30l0','yNjLzw4','0l3qSnc60ldqT9cW0l3qUa','wvfHtNu','BgfZCZ0IDhK','0l7qTsdqSTc+0lxqVDc9','0llqTDga0lJrGTgminc0','CgvUzgLUzW','0lxrGJOG0yFqTDc70l4','Bwf4','0ylrJdWVDgq+pa','0llqSngg0lJqUcdqUTc+','wwjACgq','Aw1L','Axy+','0yJqU9c+','0luGWQSXms05oq','0l7rInc40lhqVTc6inc/','tevXsMm','0luG0l3qSnc50ltqTDc9','r2DPr0O','DMjyu1m','0l3qSngh0ldqTDgc0yhrJW','qwfJEem','yMfK','wgLsCxa','ingd0yhqUnc70lxqVDc9','0ydrJ9c10lZqVTcZ0l4U','0yW8l3rKpJX0','y2HLyxrszwe','mtnmyLrwvLy','0j7rGDc+0lhqVIdqVTc/','WQVqNTcr0j3qO9cB0jJqOG','incX0lxqTYdqUnc90yS','nwP2DuvADq','0lJrGDgc0lxqUTc70l4','v0HntMq','BNrcEuLK','0ylqVTcYpc90zd4','0lBqUngc0yW','AwXK','0ydqUngh0lJqVDglinc8','0ydrG9c20lxqVDc40lGG','ingn0ylqVIdqVTcX0l4','0luG0l/qVTc00ylqSTc1','inc/0l7qU9c90l7qVnc+','0l3qVIdqSTga0lxqVnc1','0klqTDgb0yiG0l/rGnc1','Dxjhq2m','mtaG0llqVTc/0ydqVG','z2v0rwXLBwu','C2vHCMnO','0juG0khqLncq0j0G4Ocu','pTcW0l3qVDgd0lVqUnga','pTcF0ydqSncY0lJqU9gm','ingc0ydqTDcX0yprJTgc','0yhqVDc+0llqSnc90lJrJW','0lNqTnc10l3qVDgl0lW8','vefJzLi','yJ7qVDc1inc/0ydqVG','zhPvvKu','D0zhCfe','0l/rGnc10yhqU9c10ltqVG','0lVqTDc20l3qVTgb0ylrJa','0l7qSDgp0lFqSnc9incY','0lJqTsdqV9ga0lGG0lC','0ldqVDgg0ySSincH0l4','0ylrJcdqSIdrGDcY0l4','B3i6DMfYkc0','vgLTzq','0lOG0ylqTDgb0ylrGYa','0y3rGTc+incY0l7qT9cY','0jRqNTcuidroiokaLa','AwDODdO1nNa','0lRrGnc10l/qU9c10l3qUa','0lxrGDgc0lGG0l/rGnc4','0jRqVTc0idqWnca','ingg0lxqU9gmlcdqSa','0lVrG9c20lhrGYdqSDc1','0yFqSnc10yiGWQVqL9cW','zfHvDgq','0ydqTTc00zhqVs4','0lKG0l/rGnc40lRqSnc3','0l7qV9ga0l7rGs4','0lJqVDgr0l3qVDgl0yuG','0ltqSTc40lBqTDc90lJqTq','0lFqVDcW0yFqSnc10yiG','0yFqSnc10yiGWQVqO9c9','sNn4zfy','0l4G0lGG0l7qTTc40lq','0l3qVTc1inc80lxrGDgc','0jZqLDcNinc+0lFqVDcW','0l4Sinc80l7qTTc90l4','0ylqSdWVDgq+pa','BdTJB2XVCJO','EwDUqNe','Bu90B08','0llrJ9c30lGGknga0la','yu9AvLC','inc30llqSnc90lJrJIW','0lxqUTcWlG','0lxrGDc70lGG0lxqVngd','AxnHywmGA2W','DhLJAgfUz2u','0ydqSnc30ymG0l3qSnc3','icaGidXKAxy','txnABum','psjdB21IAw4','WQVqN9ga0lJqSDgl0lSG','0jdqL9cG0jxqQncb0j0','0l3qUngolG','0lxqSTc+0lpqTs4','0l3qVTc5inc80lJqVDgd','pTcx0ldrGTga0ldrH9c1','ingb0l7qSTc/0ldqTncW','C3rVCa','zNvSBhnJCMu','0luG0l7rGDc60l7rGncX','Be5xEg4','0jlrI9c00ldrH9gdinc/','0yhrGTc+0y/rIDc10lZrGW','zg9JDw1LBNq','DhjPyw5NBgu','0ltqTDge0lxqUTgc0l3qVG','ue5rqMi','0l3qVDc+0luG0yhqVTc/','ANnVBG','0yWG0jRqNTcuidiG','0lWG0yprGDgc0ldqSTcW','0lVqVTgf0l7qUsdqV9ga','0j/qVTga0yprH9c10l3qUa','yMfKx25HBwu','0j7qOTcH0jxqP9cSinc+','0lFqSTc10yhrGTc4inc0','0jlrIYdqVnc+0lBqTDgc','0l3qVDcW0y8G0lpqVTgc','0y7qVDc40ylrGYdrGDcW','wxzIufu','BgLTAxq','0lRqVTc/0lJrGnc+0llqSa','C2nYzwvUlwe','0l/rGnc40lpqVTcY0l7rGa','0lKG0lprGncW0lBqTncW','inct0j4U','mtC1n2jYtwrYCW','ChjLDMvUDeq','DIbJBgfZCZ0','EwXLpsjJB2W','BM8TC3rVCMu','vurAwum','0l3rGDc60l7qUsdqNTcX','0ylrJcdqV9ga0y/qVnc+','0luG0jRqNTcu0jaGmq','icHsruqPingb','0jRqVTc0idq1osa','0lxqSTc+0lpqUc4','0yhqVDc+0llqSnc90lJqTq','0lVqTDc90lJrJYdqVDc1','0jBrKDc70ylrI9c5inc6','0lVqVTgb0yWG0l/rGnc+','4Ocuinc/0l7qSTgl0yJqTq','0yiG0lZqVTc20lxrGIa','Bgu9iMnVBg8','AwfSuMfTCfq','tgn0Bve','Dg9vChbLCKm','4Ocuinc90ldrGngd0yJqTq','0yhrGTglinc4incZ0lS','y29UDgv4Dg0','0jRqNTcuidC3inc+','0yVqVDc10yhqTDc90lJrJG','0ldqVDc90l7qTsdqVDcW','q2L2AwWGuhi','0jRqVTc90lxrHIdrGDcY','0lWSingc0ydqTDcX0ym','0yNqTDcZ0l4G0l/qVIa','0yJqTDcZ0l4G0l/qVIa','incY0l7qTDc90l3qVTcZ','pTcF0l7qTnc/0lJrGDgm','zd7qKDc10lCG0l7rGG','AgLZiIKOicK','zM9YrwfJAa','0l0G0l/qVTcY0ylqVTga','s0TkrKe','mtaTmtaZinc+','oYi+0j/rGnc40yFqUa','icaGicdrJTc90lG','0yFqU9c10l3qScdqODc+','0lZrJYdqSDc+0y8G0l8','zwn0B3i','0jRqVTc0idiXmsa','y3rYBeTLEq','0yWPingp0llqU9gp0lu','uMHjCgG','0yhrGTcW0llqSc4','Bg52s0e','yxr1CW','4OcuincY0lFrGngl0liU','CMfUAW','0jxrGDc70lGG0lprGncW','wMHWy2O','0kWG4Ocuinc/0ydqUncY','0lxqU9c4inc40lVqUca','incY0yVrGDgi0lJqUsa','0lxqU9c+0llqTDgh0lxrGq','yM90Dg9ToJe','0j/rGnc4inc20lxqU9gc','mtaTmJaG0l7qTW','ingb0l7qV9ga0l7rGTc4','mtaTmtaZiokaLa','0lZqTDga0l7qUs4','0l/qU9c10l3qUnc1incZ','0ylrJcdcQZeWltm','0y/rIDc10lpqVIdqV9c+','v25Syw0','mZqZmgz1yK9lvW','0jRqNTcuiduG4Ocuia','zI1PzgvUDa','CJOJogi5ndK','0y/qSTc40ylrJcdqVIa','0jVqUngh0l3qSngpinc9','icaGica8zgK','0lGGkncA0l7qTca1','0lxqVDc+WRSU','0lSG0l3qScdqVnc10ye','pTcr0lxqTYdqVTgc0li','ENz1sxK','0ylqScaO','0l3qUTgg0lJqVTc90lJrGa','mJ4kicaGidW','0ldrJSk7lG','iokaLcdqTnc+0yhrGTcW','0ydqTTc40yiG0l7qSDc+','pTcH0l/qUngb0yVqSTcW','4Ocuingb0ldqVnc+0ypqSq','0lJqVnc+0yhrGTgminc4','ktWVDgq+pc8','ALLlu0K','0ylqVTc8inc4incX0lu','0l7qSTgc0l7rGnc40ylqTq','AvPNzMq','0ydqScdrGDc+0ylrGngd','ndiXntu0nNbrDevksq','rwjlvhy','0lxqVnc4incY0l7qT9c8','0yhqUngc0ypqSngg0lJrJW','t2XIvMS','0l7qTsdqV9c+0lVqVTc2','BgfZCZ0Iy28','0lVqUnga0l7qSTcW0l3qUa','0llqSnc60ypqSngg0lJrJW','0lxqTYdqU9c40lRqSTc4','0jRqNTcuidiGke8','BJPJzw50zxi','tMLxy2u','psjMB250lxm','rxjItKe','4Ocuinc+0lhrITc10lRrGG','B3DPsgy','zxjYB3i','wuLNvhu','0luG0l/rGncW0llqUnc7','Ae9fDuu','zgL2pJXZCge','0llqSnc90lJrJIWG0lu','0lxrIDc10l3qVJOG0li','v3LotKW','0llrGnc10lZrJZWVDa','icaGicaGpgW','pUkDJcdqM9c+0lBrJdW','0ldrGngd0yJqTDc90lJqTq','0lxqVDc40luGmsdqVa','0ydqVTcY0ldrGTgmlG','ic8G0kBqUngc0ldqTa','C3bLBNq','BIbPzd0ICq','uKvftIKG0l7qTW','0yiUpc9SAt4k','0lOG0ydqSnc90lxqVsa','0ltqSnc90l3rI9c80lGG','0lZcUY4','mtaTmtuG0l7qTW','WQVqNncv0kFcUYaO0ym','C2vSzwn0zwq','0l/qVIdrG9gb0lZqVTgc','0lprGnc10yhrGDc40llqVq','0zhrGTgb0y8Gpgi+','BNqTD2vPz2G','4Ocuinc/0ydqTDcY0yVrIa','0l3rI9c5inga0ldqVDcZ','0ldrGTc10lVrJnc90l7rGq','0l3qUngpicJqMTc+0lq','Bs9TywnYB3m','Cvz2EKq','inc80l7qS9gd0yiG0ye','zNzvEem','mduPlcdqTnc+0l8','0lxqVDc40lKU','inc90luG0l3qTDc80lu','0kWG4Ocuinc/0ydqVTc4','ic8G0l7rGTga0lJrHG','incY0yhqTDc80lGG0ye','ALjZAKW','0lxqU9gmincY0l7qVTga','0lxrGDgc0l7qV9c+0lVqVG','0llqVI4','DMfYkc0Ty28','0lxqVDc90l7qTsdrH9c4','mtaTmtKG4Ocuia','0jRqVTc0idy0n9cv','0lRqVTcZ0l4G0l7rGTc0','0lRrGngd0yiPlG','B21iBui','sLDvrxu','C2nYB2XSvg8','qLmVt0zdl0K','CJ48Dgq+0j3qVG','0lJrGTgminc+0l/rGnc1','0ltqVDc40lRqScdqK9cE','mYWGuenviokaLa','Dg9Y','zMfKzq','oJe1ChG7Bwe','0yWG0lVrJTcX0l7qUsa','0ylqSTc+0llqSngc0yWG','zt0ID2LKDgG','8j+tNcdqMncI0j7qKYdqNW','0yFqSnc10yiGWQVqODc4','zxn0','ChjPBNrbCMu','iemTmtC8l3q','s1zQDwy','CJ4kicaGica','0lJrGTgmingbinc/0ya','0l3qSngpinc/0l7qVnc+','t3bqEgm','r2nIzNu','inc6ingb0ltqTDga0ly','mtaTnZGG0l7qTW','0lxqVDc40luG0ylqTDgb','0l/qU9c10l3qUngpinc9','0lJqTsdqVnc10l3rJIa','ruzwBfe','0l7rH9c90l7cUY4','DufJCgu','inct0j4G0lZqU9cW0lq','De1mDwq','qvPzAg4','Cerzzvu','0ydqSncY0luG0l7rGTc0','0lJrGTgmWRSU','C1HPDuW','0lhqVTcZ0l4G0lRqVTc0','8j+FOIdrGDc+0lhqU9go0lq','iokaLcdrG9c90lJrH9gc','Aff5rwq','CfrSs1a','0jRqNTcuidmGkfK','ALDhteG','Dgv4DenVBNq','0jRqNTcD0jlqNTcziokaLa','C2nYzwvUlwq','DhjHy2u','0l7qT9c90ldrH9cW0lxrGG','0llqSngg0lJqUcdqU9go','0kdqMTcyincD0jaGmq','0lxrGnc60luG0l3qSca','0yhqUnc70lJqTsdrJ9cY','0ytqUnc60ldrGTc+0yaG','inc/0l7rGDc70luGWQS','0l3qUnc1lG','inct0kdqKncw0jtqKncD','0ydqSncY0l7qVcdqU9c4','pc9IDxr0B24','ingc0ydqTDcX0ypqTDgc','0kdqSngb0yJqUnge0ydqVG','s2Durfi','0lJrH9gc0l7qTTc40ylrJa','pTcG0jxqK9cB0jdqNncv','0l/qVTgb0l7qSDcW0lZqUa','B25L','0lRqUnc/0lJrGnc+0llqUG','CMv0DxjUihq','p2nOzwnRpte','0lJrGTgmingg0lxqU9gm','0l3qUngh0ylqVTc20lJrGG','y3jLyxrLr2e','0l4G0ydqSnc90lpqSnc8','CgvKiIbPzd0','zfDqD2O','EvjisLu','y2LK','0lxrGTgb0y8G0l/qVTc0','AxPyzvi','0k7qVDc40yiG0jpqNIa','uLj5qvi','0j/rGnc40lhrI9c7inc9','thzMqKq','laOGicaGica','0lBqTnc10l3qUnc1ingg','0l7qVcdqUTc+0ltqTsa','uKfor0uPinc+','ihn0EwXLpsi','AgTyr2u','incE0lhrGncW0ylqUngc','0lpqVIdrGDc+0yhrGTcW','iokaLcdrG9cZ0ydqVTc3','qxruAw1L','0jZqLDcNiokaLcdrG9c9','BNqTC2L6ztO','0lWG0lFqSnc/0ydqTDgj','DdO3mda7iJ4','EgLjquu','tfPUBwy','0lVrJ9go0ylrGDgpinc9','0lxqVDc40luU','DgfYz2v0','v2vNDw8','0llqTDgc0la8l3rK','inc/0l7qTcdqUTc+0l0','zxq9DxrMltG','4Ocuinc90ldqTDc30lqG','0l7rGnc+0lBqVDc+0yhrGG','lcdqV9c+0ltrGncW0lC','0l4G0l/rGnc+0llqVTc0','0ylqSngg0lJrJY4','0llqUngpinc4incY0lu','0lxqTnc10lVrKDc90l3qVG','Aw4TBMfTzq','0ylrGnc10lhrG9c10ylrGq','inc20lJrGTc10lVqUca','0lVrJcdqT9cW0ltqTDga','inc/0l7qTnc60ydqTDc/','0j7qOTcH0jxqP9cSiokaLa','y3jLyxrLt3m','icaGpgrPDIa','uhnpA3e','0lJqVnc40yiG0l7rInc4','0ydqSnc90l3qVTcZ0l4G','tgLZDgvUzxi','0laG4OcuideWinc8','0llqTDc00zhrGTgb0y8G','0laG0khqUngc0lGTmq','0ltqUnc+0lZqVTc70yFqSa','ic8G0l7rGTc80lxqVq','yxv0AcbIDxq','zI1Uyw1L','v1LUyvC','0yhqUTc40yuG0l/qVIa','0yZrJSk7lG','0j/qLDcG0jxqPDcs0jdqOG','A2zkC0C','0ldrH9cW0lxrGIdcQ9cD','CMDPBJOTnNa','0jFqSnc/0ydqVTgbinc9','ingd0yhrGTcW0llrGYW','y29YCMvJDa','D2LKDgG','Dff2vwq','inga0ldqVDc10l3qVTcZ','ruqPiokaLcdqSTgl','inc70lJqVnc40ylqSca','0lVqUngh0l3qVIdrGDcW','0laG0jprGncW0lBqTncW','0ltqVDc40lRqScdqVDc1','CJ48Dgq+0jJqVa','0j7qOTcr0j7qMsdIGjqG','pJX0zd7qMnc80y8','zIiGB25JBgK','inc+0ydrG9c20lJqTsa','ChjVDg90Exa','0yhqUngc0ypqSngg0lJqUa','ingd0yhqVnc+0ylrGnc1','CLDjv3K','imkR0khqSnc80l7rG9cX','tMT6vMG','CZ0ICc1MB28','0lxqU9gmlG','0lhqVTc6oIa8yJ4','CMvLBwfU','0ydqTDc70l7qVcdqV9ga','0lJqTsdrGDc40lVrIYa','icbsq1qG4Ocuia','zxHPDez1BgW','mJm1ndy1mKzTwfjmua','0lGG0l/rGnc+0l3qUnc6','0lJqUTcWpc90zd4','0lRrGYdqTnc10lNrGDgc','0ydqUcdqSnc/0lxqU9c7','0yWG0ltqSTc40lBrG9gj','0l7qTTc90yVqVnc4ingb','0l3qUnc1inc30ldqV9ga','0l3qSngh0ldqTDgcimkR','ChzfBwy','inc90ldqTnc30l7rGca','zxjYlwjHC2u','0l3qUngpicJqMTcAkq','0l7qTTc10yiG0ltqSngc','0j7qSDgl0yhqUTc40llqSa','0lJrGTgminc90laG0ye','pTcE0yJqUncX0l7qUJW','iokaLcdqV9c+0llrGDgc','0lxrGIWG0yFrGTc+ia','0lxqVDgc0lJrHnc40lRqSa','0lxqTTc40lZqScWG0l8','cIaGica8Adi','iokaLcdqVTgb0ylqSnc9','0yhrGTgminga0ldqT9ga','pJX0zd4','0l3qScaO','inc/0l7qSTgl0yJqTDc9','EMj1t08','BfL2zvK','0yBqTDgalG','0jFqKnct0kdqO9cx0jRqKa','B0fkv1G','0y8G4OcuincW0lZqV9gd','lcdqSncZ0ydqTDgb0ye','0l7qTTc90l4G0ylqVTc7','l2j1DhrVBJ4','0y8G4Ocuingn0ylqVIa','mduSinc30ldqV9ga','z2H0','0ydqTDc80lxqVDc4lG','0l7rGsdqVIdqV9c+0lW','0l/rG9gc0ldrHTc40y8S','ingb0l7rGTga0ypqTnc9','icdqUTc+0l/qUnga0l4','0llqTDc6ingbinc+0ya','zgLZywjSzwq','0l7rGTcX0l7qUsWG0ym','inc80lxrGDgc0l7cUY4','0ydrG9gi0lJrGTc10lVrJa','0ltqVTc70lBqVDc+incX','vKfrtey','mtaTndqG0l7qTW','C3rHCNrcDg4','yw5gELy','AKLoA1e','y29UzMLYBu8','0lJqTCk7lG','0jRqNTcuidC3iokaLa','uKLQs2u','0l7qVnc+0yFqUnc5lca','l3rHyMXLpGO','ingb0ylqSnc70l4G0ye','ks5WBMCIigm','0lFqSngc0lxqU9gm0yhrGG','incX0l7qTDcY0l7qUsa','0lJrGDgc0lxqUTc70l4G','0j7qKTcv0kdqMTcyincD','0lRqVTc90ylqTDc60yhrGG','0l3qUngc0laU','tfvWwLi','iM51Bsi+','CgfZCW','0l7rIDc4lcdrGDc+0yi','0lJrJY4','0lJqU9cW0lZqUcdqTncW','0j3qOIdqN9cG0j7qKTcv','pgLTzYbZCMm','mtaTmtaZkq','odmXndm0neT1DvDWDW','CNuTuLu','0ypqTDgcincYinga0lu','0y/rIDc10lpqVIdqSDc1','ANvKAxrOig0','DvzSzeS','0khqVTgc0ydrG9c00l3qUa','0lOG0jpqNIdqSTc/0ya','0ypqU9c40yBqSnc8inc8','0lJrGTcWinc00l7qUTc7','yM9YzgvYuMK','imkR0jlrGDgringh0lG','zMLSDgvY','mtaTnIdqVTc30l0','imkRmtaTmtxcUW','idXKAxyGy2W','0ltqU9c40ylqTDc70yZqVq','0l/qVTc00ylqSTc10ydqTG','incY0yVqVDc+0yhqUngc','0lqGnde1ksdrGq','ELHQufC','zNvUy3rPB24','y29UBMvJDa','vwTcCvq','imkR0j7qS9ga0ldqSDc7','yMLUza','0l7qS9gd0yiG0lprG9c7','0jRqNTcuidyG4Ocuia','D2fYBG','ruHiCeq','0lJrGTcWingb0l7qTnc1','0lBqVDcWinc4inc90lu','0ylqUcdqTncW0l3qVDgl','AwDUiJ4kica','0lFqSnc60ydrI9gclIa','B250lxnPEMu','Cg9SBe1Z','0y3rHnc40ydqTCk7lG','0khqMTcE0jKG0j7qKDcE','yNDJDxG','0l/rGnc10lBqTnc10l3qUa','At7qLnc+0l/rG9gb0yi','0l3rGTgb0lRqVTcZ0l4G','DgqGC3r5Bgu','0yprGDgc0lJqVnc+inc/','0lJqUTcW0ylqVTgapc8','C3rHCNq','0ltqUTga0lxqV9c70lxqVq','0l4G0lRqVTc00laG0ya','0l4G0l/qVTc00l7qT9ga','0ldqTnc10ydqTTcW0l3qUa','4PUuincs0ydqTDc80y8G','0l7rGDgc0yWG0jBrKDc7','0lRqVTc00l7qSIWG0y0','ugXQuK4','CxvLCNLtzwW','mtaTocdqVTc30l0','0lxrIngr0l3qVDcW0y8G','wNffsw4','BvDlCuW','0y8G0lRrGncW0lBqSc4','inc/0ydqVTcY0lxrGngp','DhrLCI1ZCge','BM8Ty29YCW','0liG0ytqVTga0lZqSngc','0lJqSTgg0ldqVnc4lG','0l/rGnc+0ylqUncY0lVqTq','0liG0ydrG9c60ldrHsW','0ldqT9ga0lxrInc10l3qVG','0l4G0l/qVTc70l7qTTc1','At7qNDcWinc+0lFqVq','0yWG0l/qVTgb0yiSia','0ldqVDc90yVqTs4G0j8','0ltqTDge0lxqUTgc0l3rIW','0l3rI9gfinc+0ylqSTc1','0lhqVTga0l7qVDc1icG','su5tucdqVTgc0li','0lZqVTgc0ydqTDc90lJrJG','AxzKrhe','ntC1rxLlu01d','0lJqUc4','Dd0IiJ4','0lxqSnc70yZqVDc+0lpqVG','Dg9mB3DLCKm','ExvnuMO','0ydqUnc80lxqVDc10l3qUa','0l3qUnc80l4G0lOG0lm'];_0x4185=function(){return _0x23075d;};return _0x4185();}const _0xe96994={};_0xe96994['t']='Сообщени'+_0xd9b6d6(0x400)+_0xd9b6d6(0x22e)+_0xd9b6d6(0x3db)+_0xd9b6d6(0x5e6)+'сотрудни'+_0xd9b6d6(0x506)+'и\x20ему\x20тр'+'ебуется\x20'+_0xd9b6d6(0x394)+_0xd9b6d6(0x53e)+'щь.',_0xe96994['a']=!![];const _0x1273e4={};_0x1273e4['t']='Связка\x20«'+_0xd9b6d6(0x67b)+_0xd9b6d6(0x23a)+_0xd9b6d6(0x207)+_0xd9b6d6(0x55b)+',\x20что\x20об'+_0xd9b6d6(0x115)+_0xd9b6d6(0x66b)+'й\x20юнит\x20п'+_0xd9b6d6(0x35d)+_0xd9b6d6(0x356)+_0xd9b6d6(0x48b),_0x1273e4['a']=![];const _0x5ef9c4={};_0x5ef9c4['t']='Передача'+_0xd9b6d6(0x33b)+_0xd9b6d6(0x185)+_0xd9b6d6(0x303)+_0xd9b6d6(0x688)+_0xd9b6d6(0x460)+'ты\x20означ'+_0xd9b6d6(0x31b)+_0xd9b6d6(0x5fe)+_0xd9b6d6(0x3e7)+_0xd9b6d6(0x4d0)+_0xd9b6d6(0x243)+_0xd9b6d6(0x19f),_0x5ef9c4['a']=![];const _0x9563ee={};_0x9563ee['t']='Юнит\x20ран'+_0xd9b6d6(0xd5)+_0xd9b6d6(0x54d)+'авать\x20пр'+_0xd9b6d6(0x225)+'крутам\x20('+'RCT)\x20и\x20P'+'CU\x20в\x20рам'+_0xd9b6d6(0x261)+_0xd9b6d6(0x69c)+_0xd9b6d6(0x16a),_0x9563ee['a']=!![];const _0x4c2d7e={};_0x4c2d7e['t']=_0xd9b6d6(0x6a4)+'цер)\x20обл'+'адает\x20бо'+'лее\x20широ'+'кими\x20пол'+_0xd9b6d6(0x33f)+_0xd9b6d6(0x127)+_0xd9b6d6(0x2e1)+_0xd9b6d6(0x6f9)+'\x20месте,\x20'+_0xd9b6d6(0x140),_0x4c2d7e['a']=!![];const _0x1f5708={};_0x1f5708['t']=_0xd9b6d6(0x66e)+'ечает\x20за'+_0xd9b6d6(0x5de)+'и\x20провер'+_0xd9b6d6(0x5d7)+'вий\x20подч'+_0xd9b6d6(0x444)+_0xd9b6d6(0x17a),_0x1f5708['a']=!![];const _0x309c4d={};_0x309c4d['t']=_0xd9b6d6(0x159)+_0xd9b6d6(0x3ee)+_0xd9b6d6(0x5be)+_0xd9b6d6(0x4d4)+'овать\x20ам'+'путацию\x20'+'вышестоя'+_0xd9b6d6(0x49f)+_0xd9b6d6(0x1d4)+_0xd9b6d6(0x618),_0x309c4d['a']=![];const _0x29408f={};_0x29408f['t']=_0xd9b6d6(0x116)+'RCT)\x20име'+_0xd9b6d6(0x194)+_0xd9b6d6(0x41d)+_0xd9b6d6(0x33a)+_0xd9b6d6(0x49a)+_0xd9b6d6(0x31f)+'ра,\x20что\x20'+'и\x20CMD.',_0x29408f['a']=![];const _0x386b2={};_0x386b2['t']=_0xd9b6d6(0x6f6)+_0xd9b6d6(0x5b7)+'\x20юнит\x20ГО'+_0xd9b6d6(0xf9)+_0xd9b6d6(0x281)+'ь\x20суборд'+_0xd9b6d6(0x260)+'\x20не\x20всту'+'пать\x20в\x20л'+_0xd9b6d6(0x3bd)+_0xd9b6d6(0x3dc)+_0xd9b6d6(0x2fe)+_0xd9b6d6(0x663),_0x386b2['a']=!![];const _0x205fd1={};_0x205fd1['t']=_0xd9b6d6(0x373)+'редписан'+_0xd9b6d6(0x385)+'ют\x20от\x20юн'+_0xd9b6d6(0x62b)+_0xd9b6d6(0x15a)+_0xd9b6d6(0x653)+'ительной'+_0xd9b6d6(0x26f)+_0xd9b6d6(0x110)+_0xd9b6d6(0x468)+'.',_0x205fd1['a']=!![];const _0x45dd45={};_0x45dd45['t']=_0xd9b6d6(0x15b)+'ие\x20полно'+'мочий\x20и\x20'+'неоправд'+_0xd9b6d6(0x49b)+_0xd9b6d6(0x55f)+_0xd9b6d6(0x58e)+_0xd9b6d6(0x4fe)+_0xd9b6d6(0x470)+_0xd9b6d6(0x47f),_0x45dd45['a']=!![];const _0x1a96d1={};_0x1a96d1['t']='Устав\x20ра'+_0xd9b6d6(0x3dd)+_0xd9b6d6(0x478)+'мовольно'+'\x20покидат'+_0xd9b6d6(0x669)+_0xd9b6d6(0x455)+_0xd9b6d6(0x611)+'кучно.',_0x1a96d1['a']=![];const _0x5cb447={};_0x5cb447['t']=_0xd9b6d6(0x4cc)+_0xd9b6d6(0x679)+_0xd9b6d6(0x4d7)+'точное\x20о'+_0xd9b6d6(0x48c)+'\x20для\x20наз'+'начения\x20'+'наказани'+_0xd9b6d6(0x131)+_0xd9b6d6(0x2e7)+'уставу.',_0x5cb447['a']=![];const _0x156c81={};_0x156c81['t']='Протокол'+_0xd9b6d6(0x2d6)+_0xd9b6d6(0x4bc)+_0xd9b6d6(0x526)+_0xd9b6d6(0xf2)+_0xd9b6d6(0x1af)+_0xd9b6d6(0x151)+_0xd9b6d6(0x2bb)+'командно'+_0xd9b6d6(0x585)+_0xd9b6d6(0x36d)+'.',_0x156c81['a']=!![];const _0x3b418c={};_0x3b418c['t']='При\x20пров'+_0xd9b6d6(0x55e)+_0xd9b6d6(0x46b)+_0xd9b6d6(0x21d)+_0xd9b6d6(0x3bc)+'решено\x20з'+'адавать\x20'+_0xd9b6d6(0x6be)+_0xd9b6d6(0x2fa)+'вопросов'+_0xd9b6d6(0x198)+'о\x20по\x20утв'+_0xd9b6d6(0x681)+_0xd9b6d6(0xfb),_0x3b418c['a']=!![];const _0x3c8941={};_0x3c8941['t']=_0xd9b6d6(0x387)+_0xd9b6d6(0x1ea)+'ерке\x20на\x20'+_0xd9b6d6(0x46b)+_0xd9b6d6(0x230)+'ны\x20касат'+_0xd9b6d6(0x1ae)+_0xd9b6d6(0x60f)+_0xd9b6d6(0x657)+_0xd9b6d6(0x56d)+'и,\x20расши'+_0xd9b6d6(0x1cb)+'мени\x20и\x20у'+_0xd9b6d6(0x4b2),_0x3c8941['a']=!![];const _0x35650d={};_0x35650d['t']='При\x20пров'+_0xd9b6d6(0x55e)+'дефектно'+_0xd9b6d6(0x5eb)+_0xd9b6d6(0x255)+_0xd9b6d6(0x361)+_0xd9b6d6(0x37d)+_0xd9b6d6(0x523)+_0xd9b6d6(0x1ce)+_0xd9b6d6(0x2db)+'любые\x20те'+_0xd9b6d6(0x103),_0x35650d['a']=![];const _0x4553e4={};_0x4553e4['t']=_0xd9b6d6(0x467)+_0xd9b6d6(0x6ba)+_0xd9b6d6(0x107)+_0xd9b6d6(0x3a2)+'оизводит'+_0xd9b6d6(0x533)+'рекрут\x20п'+_0xd9b6d6(0x14f)+_0xd9b6d6(0x5c8)+_0xd9b6d6(0x45e),_0x4553e4['a']=![];const _0x4fdf9c={};_0x4fdf9c['t']=_0xd9b6d6(0x397)+_0xd9b6d6(0xe4)+_0xd9b6d6(0x111)+_0xd9b6d6(0x6a0)+_0xd9b6d6(0x598)+_0xd9b6d6(0x53d)+_0xd9b6d6(0x10f)+'м\x20вопрос'+_0xd9b6d6(0x332)+_0xd9b6d6(0x17f)+'нь\x20прове'+_0xd9b6d6(0x40b),_0x4fdf9c['a']=![];const BANK_HARD=[_0x47b111,_0x243650,_0x52da9b,_0x12667c,_0x363900,_0x2a0f06,_0x3cda93,_0x20ab3f,_0xe96994,_0x1273e4,_0x5ef9c4,_0x9563ee,_0x4c2d7e,_0x1f5708,_0x309c4d,_0x29408f,_0x386b2,_0x205fd1,_0x45dd45,_0x1a96d1,_0x5cb447,_0x156c81,_0x3b418c,_0x3c8941,_0x35650d,_0x4553e4,_0x4fdf9c];BANK['forEach'](_0x4c5ca6=>_0x4c5ca6[_0xd9b6d6(0xe9)]=_0xd9b6d6(0x320)),BANK_EXTRA[_0xd9b6d6(0x4a5)](_0x552b32=>_0x552b32[_0xd9b6d6(0xe9)]=_0xd9b6d6(0x320)),BANK_HARD[_0xd9b6d6(0x4a5)](_0x107f58=>_0x107f58[_0xd9b6d6(0xe9)]=_0xd9b6d6(0x1e8));const BANK_ALL=[...BANK,...BANK_EXTRA,...BANK_HARD];let current=[],testActive=![],cheated=![],cheatReason='',result=null,introTime=![];const INTRO_LIMIT=(0xf*0x144+0x71f*-0x5+-0x355*-0x5)*(0x1eb0+0x4a*0x59+-0x382e),TEST_LIMIT=(-0xe5f+-0x54a+0x691*0x3)*(-0x164b*0x1+-0x1*0xcbc+0x2343);let curTestLimit=TEST_LIMIT,introTimerId=null,testTimerId=null,testStartMs=0x20ed+-0x7*-0x511+0x4464*-0x1;function fmt(_0x2e0367){const _0x436f9f=_0xd9b6d6,_0x23827c={'Phusq':function(_0x3d5752,_0x57ff79){return _0x3d5752%_0x57ff79;},'xcQYV':function(_0x2c6db4,_0x16c100){return _0x2c6db4+_0x16c100;},'eTOLR':function(_0x4ee02d,_0x4a9a4c){return _0x4ee02d+_0x4a9a4c;},'rRiuA':function(_0x122398,_0x3e0baf){return _0x122398(_0x3e0baf);}},_0x2ccd23=Math[_0x436f9f(0x29c)](_0x2e0367/(-0x887+0x26b1+-0x1dee)),_0x4b0427=_0x23827c[_0x436f9f(0x1e7)](_0x2e0367,-0x19c4+0xec+0x504*0x5);return _0x23827c[_0x436f9f(0x2d8)](_0x23827c['eTOLR'](_0x2ccd23,':'),_0x23827c['rRiuA'](String,_0x4b0427)[_0x436f9f(0x12c)](0x47*-0x4f+-0x1*-0x230c+-0xd21,'0'));}function shuffle(_0x50c5a5){const _0x13efce=_0xd9b6d6,_0x355210={};_0x355210[_0x13efce(0xf6)]=function(_0x369213,_0x517519){return _0x369213>_0x517519;},_0x355210['eldqY']=function(_0x4c050b,_0x100338){return _0x4c050b*_0x100338;};const _0x83d882=_0x355210;for(let _0x2be88d=_0x50c5a5[_0x13efce(0x1bf)]-(-0x1c*0x151+0xeb6+-0x6b*-0x35);_0x83d882['hSvWd'](_0x2be88d,-0x30*0x61+-0x2549+-0x50b*-0xb);_0x2be88d--){const _0x163202=Math[_0x13efce(0x29c)](_0x83d882[_0x13efce(0x2eb)](Math[_0x13efce(0x1b2)](),_0x2be88d+(-0x34*-0x81+0x14*-0x79+-0x10bf)));[_0x50c5a5[_0x2be88d],_0x50c5a5[_0x163202]]=[_0x50c5a5[_0x163202],_0x50c5a5[_0x2be88d]];}return _0x50c5a5;}let actx=null;function beep(_0x195fee=0x9*-0x11c+-0x149a+0x204e,_0x480b7c=0x1*-0xd2b+-0x24de+0x3209+0.09,_0x3fd2e8='square',_0x1cc173=-0x1559+0x4b*0x29+-0x5*-0x1de+0.05){const _0x437246=_0xd9b6d6,_0x4540b9={'NaerN':'none','urGCc':_0x437246(0x47c)+_0x437246(0x329),'zADJs':_0x437246(0x301),'fEupA':function(_0x3823fb,_0x41e974){return _0x3823fb!==_0x41e974;},'PljRN':_0x437246(0x4b1),'LAyiI':'(((.+)+)'+_0x437246(0x3a9),'bwcux':_0x437246(0x345)+_0x437246(0x47b)+_0x437246(0x171),'iZgfd':_0x437246(0x3e1),'JsxdV':function(_0x21ecd4,_0x1e35be){return _0x21ecd4(_0x1e35be);},'AkEOh':function(_0x3ad5f6,_0x222d04){return _0x3ad5f6+_0x222d04;},'VkiIa':_0x437246(0x19a)+_0x437246(0x637)+_0x437246(0x180),'rWIWy':_0x437246(0x39c)+'ructor(\x22'+_0x437246(0x56e)+_0x437246(0x4a4),'zvuIy':function(_0x28284c){return _0x28284c();},'GVTEp':_0x437246(0x63e),'LfcwQ':'info','TGlKN':_0x437246(0x156),'UDZYC':_0x437246(0x55a),'oQWmw':function(_0x5c84a1,_0x500be9){return _0x5c84a1<_0x500be9;},'vdXon':function(_0x2b1f7c,_0x374ec0,_0xafbfb7){return _0x2b1f7c(_0x374ec0,_0xafbfb7);},'WOuvL':function(_0x10c53,_0x2305e5,_0x4f2236){return _0x10c53(_0x2305e5,_0x4f2236);}},_0x20c3c6=(function(){const _0x2af654=_0x437246;if(_0x4540b9[_0x2af654(0x2dc)](_0x4540b9[_0x2af654(0x658)],_0x2af654(0x4b1)))_0x283fa2[_0x2af654(0x204)][_0x2af654(0xcd)]=_0x4540b9[_0x2af654(0x14b)],_0x432cb9[_0x2af654(0x422)+_0x2af654(0x415)](_0x4540b9[_0x2af654(0x420)])['classLis'+'t'][_0x2af654(0x34d)](_0x2af654(0x10e)),_0x57345f['getEleme'+_0x2af654(0x415)]('screen-a'+_0x2af654(0x329))[_0x2af654(0xfc)+'t']['remove'](_0x2af654(0x301)),void _0x203cb2['getEleme'+_0x2af654(0x415)](_0x2af654(0x47c)+'uth')[_0x2af654(0x147)+_0x2af654(0x2f8)],_0x5e5115['getEleme'+_0x2af654(0x415)](_0x4540b9[_0x2af654(0x420)])['classLis'+'t'][_0x2af654(0x15d)](_0x4540b9[_0x2af654(0xe1)]);else{let _0x531c80=!![];return function(_0x4d5c45,_0x62301d){const _0x1e1e01=_0x531c80?function(){const _0x53ae7e=_0x4753;if(_0x62301d){const _0x1e8d0f=_0x62301d[_0x53ae7e(0x36c)](_0x4d5c45,arguments);return _0x62301d=null,_0x1e8d0f;}}:function(){};return _0x531c80=![],_0x1e1e01;};}}()),_0x464370=_0x4540b9['vdXon'](_0x20c3c6,this,function(){const _0x27d172=_0x437246;return _0x464370['toString']()[_0x27d172(0x423)]('(((.+)+)'+_0x27d172(0x3a9))[_0x27d172(0x3ef)]()[_0x27d172(0x372)+_0x27d172(0x530)](_0x464370)[_0x27d172(0x423)](_0x4540b9[_0x27d172(0x31d)]);});_0x464370();const _0x444e03=(function(){const _0x27b783=_0x437246,_0x44ba64={'XLlGT':_0x4540b9[_0x27b783(0x649)],'omHmB':function(_0x2518e7,_0x35f5f4){const _0x507c07=_0x27b783;return _0x4540b9[_0x507c07(0x2dc)](_0x2518e7,_0x35f5f4);},'gXNRD':_0x27b783(0x54a)};let _0x78470e=!![];return function(_0x3b0362,_0xd5af8a){const _0x269368=_0x27b783,_0x2c5d7f={'bteVC':_0x44ba64[_0x269368(0x328)],'EbABr':'➡\x20Продол'+_0x269368(0x417),'OpPxc':function(_0x5e33e,_0x15e090){const _0x1a778f=_0x269368;return _0x44ba64[_0x1a778f(0x528)](_0x5e33e,_0x15e090);}};if(_0x44ba64['omHmB'](_0x44ba64[_0x269368(0x26e)],_0x269368(0x54a)))_0x42e5dc&&(_0x5e8f73[_0x269368(0x481)+_0x269368(0x304)](),_0x357001(_0x2c5d7f[_0x269368(0x3c5)]));else{const _0x3d1d8e=_0x78470e?function(){const _0x53427d=_0x269368;if(_0xd5af8a){if(_0x2c5d7f[_0x53427d(0x53f)](_0x53427d(0xd8),_0x53427d(0x240))){const _0xf5a607=_0xd5af8a[_0x53427d(0x36c)](_0x3b0362,arguments);return _0xd5af8a=null,_0xf5a607;}else _0x2adde8[_0x53427d(0x601)]=![],_0x43993c[_0x53427d(0x557)+_0x53427d(0x21a)]=_0x2c5d7f[_0x53427d(0x28b)];}}:function(){};return _0x78470e=![],_0x3d1d8e;}};}()),_0x2986be=_0x4540b9[_0x437246(0x6cf)](_0x444e03,this,function(){const _0x4a002d=_0x437246;if(_0x4540b9[_0x4a002d(0x4e0)]===_0x4540b9[_0x4a002d(0x4e0)]){let _0x4ea935;try{const _0x5963a0=_0x4540b9[_0x4a002d(0x448)](Function,_0x4540b9[_0x4a002d(0x6af)](_0x4540b9[_0x4a002d(0x341)],_0x4540b9[_0x4a002d(0x5c9)])+');');_0x4ea935=_0x4540b9[_0x4a002d(0x4d2)](_0x5963a0);}catch(_0x238dd1){_0x4ea935=window;}const _0x1d6966=_0x4ea935[_0x4a002d(0x375)]=_0x4ea935[_0x4a002d(0x375)]||{},_0x2b9224=[_0x4a002d(0xde),_0x4540b9[_0x4a002d(0x3d0)],_0x4540b9[_0x4a002d(0x169)],'error','exceptio'+'n',_0x4540b9[_0x4a002d(0x1c0)],_0x4540b9[_0x4a002d(0x485)]];for(let _0x44ce0a=-0x76*0x3+-0x11aa+-0x35*-0x5c;_0x4540b9['oQWmw'](_0x44ce0a,_0x2b9224[_0x4a002d(0x1bf)]);_0x44ce0a++){const _0x5086ec=_0x444e03[_0x4a002d(0x372)+_0x4a002d(0x530)][_0x4a002d(0x5c6)+'e'][_0x4a002d(0x63b)](_0x444e03),_0x333c8a=_0x2b9224[_0x44ce0a],_0x2094f0=_0x1d6966[_0x333c8a]||_0x5086ec;_0x5086ec[_0x4a002d(0x67f)+'_']=_0x444e03['bind'](_0x444e03),_0x5086ec['toString']=_0x2094f0[_0x4a002d(0x3ef)][_0x4a002d(0x63b)](_0x2094f0),_0x1d6966[_0x333c8a]=_0x5086ec;}}else{const _0x9467f4=_0x1f47db[_0x4a002d(0x29c)](_0x13c1fa[_0x4a002d(0x1b2)]()*(_0xb886d3+(-0xd*-0x18b+0x1dfc+-0x320a)));[_0x37107a[_0x31a409],_0x1d0a6f[_0x9467f4]]=[_0x5042b8[_0x9467f4],_0x1bc628[_0x11ea68]];}});_0x4540b9['zvuIy'](_0x2986be);try{actx=actx||new(window[(_0x437246(0x163))+(_0x437246(0x391))]||window[(_0x437246(0x2b3))+(_0x437246(0x213))+'xt'])();const _0x1c613c=actx[_0x437246(0x5a2)+'cillator'](),_0x329e37=actx[_0x437246(0x572)+'in']();_0x1c613c['type']=_0x3fd2e8,_0x1c613c['frequenc'+'y'][_0x437246(0x363)]=_0x195fee,_0x1c613c[_0x437246(0x638)](_0x329e37),_0x329e37[_0x437246(0x638)](actx[_0x437246(0x275)+_0x437246(0x39b)]),_0x329e37[_0x437246(0x1fc)][_0x437246(0x3a0)+_0x437246(0x587)](_0x1cc173,actx['currentT'+_0x437246(0x3fd)]),_0x329e37[_0x437246(0x1fc)][_0x437246(0x226)+_0x437246(0x493)+'oValueAt'+_0x437246(0x435)](-0x1318*0x1+-0x1*0x43+0x135b+0.0001,actx[_0x437246(0x300)+'ime']+_0x480b7c),_0x1c613c[_0x437246(0x650)](),_0x1c613c[_0x437246(0x463)](actx[_0x437246(0x300)+'ime']+_0x480b7c);}catch(_0x51ee95){}}const sfx={'click':()=>beep(0x2c*0x9e+0x1080+-0x293c,0x1af5+0xc89+-0x277e+0.05,'square',0x4ff*-0x3+-0x8b1+0x17ae+0.04),'ok':()=>{const _0x372899=_0xd9b6d6,_0x5ded87={'YvbPU':function(_0x59a88a,_0xc9f381,_0x2c5442){return _0x59a88a(_0xc9f381,_0x2c5442);}};beep(-0x2*0xde+0x18a9+0x1*-0x1459,0x1*0xe6d+-0x2529+0x16bc+0.07),_0x5ded87[_0x372899(0x479)](setTimeout,()=>beep(0x144e+-0x239+-0x1*0xe37,-0xf68+0x6f7+0x871+0.1),0x1c3*-0x1+-0x157a+0x1783);},'bad':()=>{const _0x4d868a=_0xd9b6d6,_0x584aaa={};_0x584aaa[_0x4d868a(0x136)]=_0x4d868a(0x291);const _0x35e101=_0x584aaa;beep(-0x2621+-0x24b1+0x4b9a,-0x9ed+-0x23a6+0x1*0x2d93+0.18,_0x35e101['UcKQp'],0x1535+-0x944+-0xbf1+0.06);},'trans':()=>{const _0x34d68f=_0xd9b6d6,_0x30b46a={'ykSvU':function(_0x242971,_0x26ff99,_0x2ee417,_0x3e57eb,_0x145b02){return _0x242971(_0x26ff99,_0x2ee417,_0x3e57eb,_0x145b02);}};_0x30b46a['ykSvU'](beep,0x3*-0x1ed+-0xbbd+0x265*0x8,0x97c*-0x1+0xabe+0x7*-0x2e+0.06,_0x34d68f(0x46a),0x13a0+-0x51*0x1f+0x9d1*-0x1+0.04),setTimeout(()=>beep(-0x24*-0x89+0x13af*-0x1+0x29b,0x2434+-0x227*-0x2+-0x2882+0.07,'triangle',0x130b+-0x1a63+-0x178*-0x5+0.04),-0x101*0x1b+0x97d+0x11da);}};function switchScreen(_0x560510,_0x969f43,_0x256f76){const _0x152295=_0xd9b6d6,_0x425db2={'RotSD':_0x152295(0x3b8),'jWGLH':_0x152295(0x301),'wFGpQ':function(_0x2d5396){return _0x2d5396();},'XbXkM':function(_0x6b993,_0x25fa9b){return _0x6b993(_0x25fa9b);},'uxupB':_0x152295(0x345)+_0x152295(0x3ca)+_0x152295(0x617)+'ное\x20меню','kfJsG':function(_0x4f624b,_0x347a2d,_0x2d4013){return _0x4f624b(_0x347a2d,_0x2d4013);},'CevAz':function(_0x20155a,_0x56f5fd){return _0x20155a!==_0x56f5fd;},'sXiuL':_0x152295(0x316),'ITQki':function(_0x354eee){return _0x354eee();}};sfx[_0x152295(0x32f)]();const _0xade96a=document[_0x152295(0x422)+_0x152295(0x415)](_0x560510),_0x3e1682=document[_0x152295(0x422)+_0x152295(0x415)](_0x969f43);if(_0xade96a&&!_0xade96a[_0x152295(0xfc)+'t'][_0x152295(0x24f)]('hidden'))_0xade96a['classLis'+'t']['add'](_0x425db2[_0x152295(0x6d9)]),_0x425db2[_0x152295(0x5b3)](setTimeout,()=>{const _0x4296c1=_0x152295;_0xade96a[_0x4296c1(0xfc)+'t'][_0x4296c1(0x15d)](_0x4296c1(0x10e)),_0xade96a[_0x4296c1(0xfc)+'t']['remove'](_0x425db2['RotSD']),_0x3e1682[_0x4296c1(0xfc)+'t']['remove']('hidden'),_0x3e1682['classLis'+'t'][_0x4296c1(0x34d)](_0x425db2[_0x4296c1(0x556)]),void _0x3e1682[_0x4296c1(0x147)+_0x4296c1(0x2f8)],_0x3e1682[_0x4296c1(0xfc)+'t'][_0x4296c1(0x15d)](_0x425db2[_0x4296c1(0x556)]),window[_0x4296c1(0x52a)](0x1f86+0xd*0xd1+-0x2a23,0x1f62+0x13cc*0x1+-0x332e*0x1);if(_0x256f76)_0x425db2[_0x4296c1(0x42d)](_0x256f76);},-0xd2c+-0x12d3*-0x2+0x4*-0x5c7);else{if(_0x425db2[_0x152295(0x288)](_0x152295(0x316),_0x425db2[_0x152295(0x54f)]))_0x31d031&&(_0x4960cf[_0x152295(0x481)+_0x152295(0x304)](),_0x425db2['XbXkM'](_0x14aa60,_0x425db2['uxupB']));else{const _0x2ad4b7=('5|0|4|2|'+'3|1')[_0x152295(0x285)]('|');let _0x3cc5e8=-0xfe*0x1d+-0x1*-0x24c5+-0x7ff;while(!![]){switch(_0x2ad4b7[_0x3cc5e8++]){case'0':_0x3e1682[_0x152295(0xfc)+'t'][_0x152295(0x34d)](_0x152295(0x301));continue;case'1':if(_0x256f76)_0x425db2['ITQki'](_0x256f76);continue;case'2':_0x3e1682[_0x152295(0xfc)+'t'][_0x152295(0x15d)](_0x152295(0x301));continue;case'3':window[_0x152295(0x52a)](0x1483*-0x1+-0x11e1*0x2+-0x14f*-0x2b,-0x96*0x19+-0x1f5b+0x2e01);continue;case'4':void _0x3e1682[_0x152295(0x147)+'dth'];continue;case'5':_0x3e1682['classLis'+'t']['remove'](_0x152295(0x10e));continue;}break;}}}}document[_0xd9b6d6(0x422)+_0xd9b6d6(0x415)](_0xd9b6d6(0x6bf))[_0xd9b6d6(0x2ac)+'Listener'](_0xd9b6d6(0x1a9),_0x129f44=>{const _0x207a4c=_0xd9b6d6;document[_0x207a4c(0x422)+'ntById'](_0x207a4c(0x608))[_0x207a4c(0x601)]=!_0x129f44[_0x207a4c(0x590)]['checked']||introTime;});let reloadStarted=![];function reloadSoon(_0x562c17){const _0x367120=_0xd9b6d6,_0x58f4dc={};_0x58f4dc[_0x367120(0x44f)]='block';const _0x3a8ce2=_0x58f4dc;if(reloadStarted)return;reloadStarted=!![];const _0x3ecdd7=_0x562c17&&document[_0x367120(0x422)+_0x367120(0x415)](_0x562c17);if(_0x3ecdd7)_0x3ecdd7[_0x367120(0x204)][_0x367120(0xcd)]=_0x3a8ce2[_0x367120(0x44f)];sfx[_0x367120(0x32f)](),setTimeout(()=>location['reload'](),0x2614+0x8*-0x4cf+0xa*0x136);}const _0x524d3f={};_0x524d3f[_0xd9b6d6(0x3cc)]=!![],_0x524d3f['url']=_0xd9b6d6(0x6b2)+_0xd9b6d6(0x3ad)+_0xd9b6d6(0x25d)+_0xd9b6d6(0x514)+_0xd9b6d6(0x371)+'bw7Zds-9'+_0xd9b6d6(0x349)+'afD9sztE'+_0xd9b6d6(0x3c2)+'MPOe8U42'+'0KVYek1G'+_0xd9b6d6(0x29e)+'7WYxt5oE'+_0xd9b6d6(0x6f0),_0x524d3f[_0xd9b6d6(0x646)]=0xfa0,_0x524d3f[_0xd9b6d6(0x2c9)+'s']=(-0x1ee4+0x13a6+0xb43)*(-0xbcb+0x1*0x16d2+-0xacb)*(0x12d+-0x55*0xc+0x6b7);const APPROVAL=_0x524d3f;let approvalToken='',approvalPollId=null,approvalDeadline=-0x24de+-0x2558+-0x7*-0xa9a;function approvalSend(_0x430fe3){const _0x471a60=_0xd9b6d6,_0x4ca35a={'VIskv':function(_0x2af70c,_0x517212,_0x57a092){return _0x2af70c(_0x517212,_0x57a092);},'EbKTv':'text/pla'+_0x471a60(0x67c)+_0x471a60(0x594)};return _0x4ca35a[_0x471a60(0x1b3)](fetch,APPROVAL['url'],{'method':_0x471a60(0x35a),'mode':'no-cors','headers':{'Content-Type':_0x4ca35a[_0x471a60(0x4e3)]},'body':JSON[_0x471a60(0x2d3)+'y'](_0x430fe3)})[_0x471a60(0x6db)](()=>{});}async function approvalCheck(_0x310b0c){const _0x3a1a71=_0xd9b6d6,_0x5445e6={'AacxC':function(_0x27bba7,_0x3e9aa4,_0x22f4f7){return _0x27bba7(_0x3e9aa4,_0x22f4f7);},'adVwF':_0x3a1a71(0x3f7)};try{const _0x23a576={};_0x23a576[_0x3a1a71(0x6ff)]=_0x3a1a71(0x484);const _0x58207d=await _0x5445e6[_0x3a1a71(0x407)](fetch,APPROVAL[_0x3a1a71(0x6ca)]+'?token='+encodeURIComponent(_0x310b0c),_0x23a576),_0x457dc4=await _0x58207d[_0x3a1a71(0x46e)]();return _0x457dc4&&_0x457dc4['status']?_0x457dc4[_0x3a1a71(0x6c4)]:_0x5445e6[_0x3a1a71(0x294)];}catch(_0x203d7d){return _0x5445e6['adVwF'];}}function requestAccess(){const _0x3cf3a0=_0xd9b6d6,_0x26dbaa={'kwpnw':function(_0x46b0cc,_0x33e466){return _0x46b0cc+_0x33e466;},'Dziot':function(_0x972797,_0x3648ac){return _0x972797(_0x3648ac);},'AnqZW':_0x3cf3a0(0x6ac),'qxYbV':_0x3cf3a0(0x623),'yaViU':_0x3cf3a0(0x47c)+'uth','CKuzU':'screen-w'+_0x3cf3a0(0x32b)};approvalToken=_0x26dbaa[_0x3cf3a0(0x237)](Date[_0x3cf3a0(0x336)]()[_0x3cf3a0(0x3ef)](0x2*0xd15+0x836*-0x1+0x6*-0x2f8),Math[_0x3cf3a0(0x1b2)]()[_0x3cf3a0(0x3ef)](0xc55+-0x338*-0x8+0xb*-0x373)[_0x3cf3a0(0x6bb)](-0x1*-0x1912+0x1735*-0x1+-0x1db,0x566+0x1a*0x14e+0x2f*-0xd6))[_0x3cf3a0(0x495)+_0x3cf3a0(0x3e0)](),document[_0x3cf3a0(0x422)+_0x3cf3a0(0x415)](_0x3cf3a0(0x2ef))[_0x3cf3a0(0x557)+_0x3cf3a0(0x21a)]=identity['cid'],document['getEleme'+'ntById'](_0x3cf3a0(0x2ab))['textCont'+'ent']=identity['name'],_0x26dbaa[_0x3cf3a0(0x6b1)](approvalSend,{'type':_0x26dbaa[_0x3cf3a0(0x1d8)],'token':approvalToken,'cid':identity[_0x3cf3a0(0x577)],'name':identity[_0x3cf3a0(0x197)],'ident':identity[_0x3cf3a0(0x146)],'rank':identity[_0x3cf3a0(0x4b6)],'time':new Date()[_0x3cf3a0(0x38d)+'String'](_0x26dbaa[_0x3cf3a0(0x3c9)])}),switchScreen(_0x26dbaa['yaViU'],_0x26dbaa['CKuzU'],startApprovalPoll);}function startApprovalPoll(){const _0x1d4014=_0xd9b6d6,_0x665ca9={'LyEyR':function(_0x27a7bf,_0x8acd3f){return _0x27a7bf>_0x8acd3f;},'qVvzD':function(_0x492c61,_0x5b6774){return _0x492c61(_0x5b6774);},'VPwMi':_0x1d4014(0x1a3),'EHHpD':'Время\x20ож'+_0x1d4014(0x3d1)+'стекло.\x20'+_0x1d4014(0x5b6)+_0x1d4014(0x41c)+_0x1d4014(0x441),'ExTta':function(_0x1a9faf,_0x569a2c,_0x4fc984){return _0x1a9faf(_0x569a2c,_0x4fc984);},'EFVlQ':'screen-w'+_0x1d4014(0x32b),'onnfe':function(_0x51b0fb,_0x35170b){return _0x51b0fb(_0x35170b);},'hkXGe':function(_0x1a9a42,_0xc2fcbb){return _0x1a9a42===_0xc2fcbb;},'WYnaW':function(_0x3f18ab,_0x21fe5f,_0x1dc6bb,_0x5a63f3){return _0x3f18ab(_0x21fe5f,_0x1dc6bb,_0x5a63f3);},'AZYhn':'screen-i'+_0x1d4014(0x27e),'RukEr':function(_0x29cf0b,_0x52fb8b){return _0x29cf0b===_0x52fb8b;},'yRHJU':function(_0x3d0481){return _0x3d0481();}};approvalDeadline=Date['now']()+APPROVAL['timeoutM'+'s'];const _0x4c30f8=async()=>{const _0x2ac8ee=_0x1d4014;if(_0x665ca9[_0x2ac8ee(0x18e)](Date[_0x2ac8ee(0x336)](),approvalDeadline)){_0x665ca9[_0x2ac8ee(0x515)](clearInterval,approvalPollId),document[_0x2ac8ee(0x422)+'ntById'](_0x665ca9['VPwMi'])['innerHTM'+'L']=_0x665ca9[_0x2ac8ee(0x63f)],_0x665ca9[_0x2ac8ee(0x25a)](switchScreen,_0x665ca9[_0x2ac8ee(0x546)],_0x2ac8ee(0x559)+'eny');return;}const _0x33bc4c=await _0x665ca9[_0x2ac8ee(0x38a)](approvalCheck,approvalToken);if(_0x665ca9[_0x2ac8ee(0x583)](_0x33bc4c,'ok'))clearInterval(approvalPollId),_0x665ca9[_0x2ac8ee(0x5af)](switchScreen,_0x665ca9['EFVlQ'],_0x665ca9[_0x2ac8ee(0x54b)],startIntroTimer);else _0x665ca9['RukEr'](_0x33bc4c,'no')&&(clearInterval(approvalPollId),switchScreen(_0x2ac8ee(0x124)+_0x2ac8ee(0x32b),_0x2ac8ee(0x559)+'eny'));};approvalPollId=setInterval(_0x4c30f8,APPROVAL['pollMs']),_0x665ca9[_0x1d4014(0x576)](_0x4c30f8);}function sendResult(){const _0x5dcbbc=_0xd9b6d6,_0x52944c={'SLAOa':'НЕ\x20СДАН\x20'+'—\x20время\x20'+_0x5dcbbc(0x413),'fQAXy':_0x5dcbbc(0x31e),'FKiNN':_0x5dcbbc(0x27c)+_0x5dcbbc(0x510)+'ен\x20лимит'+'\x20ошибок','lnvKA':function(_0xd1dd29,_0x160be6){return _0xd1dd29(_0x160be6);},'YKPXl':function(_0x1c3372,_0x1a92cb){return _0x1c3372+_0x1a92cb;},'GNayq':function(_0x3128b2,_0x2d05e2){return _0x3128b2+_0x2d05e2;},'kAGRq':function(_0x31482d,_0x1cc740){return _0x31482d+_0x1cc740;},'LvfBD':'да\x20(','XiRqp':'нет'};if(!APPROVAL[_0x5dcbbc(0x3cc)]||!APPROVAL[_0x5dcbbc(0x6ca)]||!result)return;const _0x376a20=result,_0x307d3f=_0x376a20[_0x5dcbbc(0xca)]?_0x5dcbbc(0x27c)+_0x5dcbbc(0x381)+_0x5dcbbc(0x2cd)+'писывани'+'е)':_0x376a20[_0x5dcbbc(0x6ef)]?_0x52944c['SLAOa']:_0x376a20[_0x5dcbbc(0x61b)]?_0x52944c['fQAXy']:_0x52944c['FKiNN'];_0x52944c[_0x5dcbbc(0x4b3)](approvalSend,{'type':'result','token':approvalToken,'cid':identity[_0x5dcbbc(0x577)],'name':identity[_0x5dcbbc(0x197)],'ident':identity['ident'],'rank':_0x376a20[_0x5dcbbc(0x4b6)],'pass':_0x376a20[_0x5dcbbc(0x61b)]?'1':'0','verdict':_0x307d3f,'score':_0x52944c[_0x5dcbbc(0x1e4)](_0x52944c['YKPXl'](_0x376a20['correct'],'/'),_0x376a20[_0x5dcbbc(0x1f8)]),'wrong':_0x376a20['wrong'],'limit':_0x376a20[_0x5dcbbc(0x47a)],'unanswered':_0x376a20['unanswer'+'ed'],'spent':_0x52944c[_0x5dcbbc(0x4b3)](fmt,_0x376a20['spent']),'cheated':_0x376a20[_0x5dcbbc(0xca)]?_0x52944c[_0x5dcbbc(0x101)](_0x52944c['kAGRq'](_0x52944c[_0x5dcbbc(0x57d)],_0x376a20[_0x5dcbbc(0x40d)+'son']),')'):_0x52944c['XiRqp'],'timeout':_0x376a20['timeout']?'да':_0x52944c[_0x5dcbbc(0x409)],'date':_0x376a20[_0x5dcbbc(0x1f1)]});}const _0xa2f8c2={};_0xa2f8c2[_0xd9b6d6(0x577)]='',_0xa2f8c2['name']='',_0xa2f8c2[_0xd9b6d6(0x146)]='',_0xa2f8c2['rank']='';let identity=_0xa2f8c2;const BANNED_NAMES=[_0xd9b6d6(0x6ea)+_0xd9b6d6(0x5cf),'alyx\x20van'+'ce',_0xd9b6d6(0x2f5)+'e',_0xd9b6d6(0x161)+_0xd9b6d6(0x190),_0xd9b6d6(0x456)+_0xd9b6d6(0x1b6),_0xd9b6d6(0x626)+'ossman','wallace\x20'+_0xd9b6d6(0x3f1),'arne\x20mag'+_0xd9b6d6(0x2c3),_0xd9b6d6(0x2f7)+_0xd9b6d6(0x18d),'father\x20g'+'rigori'];function isBannedName(_0x1f5ce5){const _0x2e7b20=_0xd9b6d6,_0x8c3bb=_0x1f5ce5[_0x2e7b20(0x675)+'ase']()[_0x2e7b20(0x1e0)]()['replace'](/\s+/g,'\x20');return BANNED_NAMES['includes'](_0x8c3bb);}async function checkBaseRemote(_0x52af4f,_0x3637a8,_0x35d9cd,_0x67c805){const _0x2e2f37=_0xd9b6d6,_0x17a511={'MJjTC':function(_0x3f1c23,_0x5121a4){return _0x3f1c23%_0x5121a4;},'MEQvI':function(_0x4807c6,_0x448e9f){return _0x4807c6+_0x448e9f;},'BfoBS':function(_0x201d6b,_0x42300d){return _0x201d6b===_0x42300d;},'jRsjL':_0x2e2f37(0x155),'ltPCJ':function(_0x3931e9,_0x36d859){return _0x3931e9+_0x36d859;},'PNQBb':function(_0x18619f,_0x24c16a){return _0x18619f+_0x24c16a;},'vzgHc':function(_0x5e133f,_0x42e10d){return _0x5e133f+_0x42e10d;},'aOZVW':'&name=','HozpV':'&ident=','KgTDR':function(_0x43c493,_0x2f5e38){return _0x43c493(_0x2f5e38);},'SupFK':_0x2e2f37(0x20d),'XJdRP':_0x2e2f37(0x484),'fetsG':_0x2e2f37(0x4f3),'Gcbfu':'skaKE'};try{if(_0x17a511[_0x2e2f37(0x14a)](_0x17a511[_0x2e2f37(0x51e)],_0x17a511['jRsjL'])){const _0x4b8b9e=_0x17a511[_0x2e2f37(0x199)](_0x17a511[_0x2e2f37(0x46c)](_0x17a511[_0x2e2f37(0x6d2)](_0x17a511[_0x2e2f37(0x199)](_0x17a511[_0x2e2f37(0x6d2)](APPROVAL[_0x2e2f37(0x6ca)],_0x2e2f37(0x56f))+_0x2e2f37(0x1df),encodeURIComponent(_0x52af4f))+_0x17a511[_0x2e2f37(0x452)]+encodeURIComponent(_0x3637a8)+_0x17a511['HozpV'],_0x17a511['KgTDR'](encodeURIComponent,_0x35d9cd)),_0x17a511['SupFK']),_0x17a511[_0x2e2f37(0x568)](encodeURIComponent,_0x67c805)),_0x8f7c72={};_0x8f7c72[_0x2e2f37(0x6ff)]=_0x17a511['XJdRP'];const _0x3525b4=await fetch(_0x4b8b9e,_0x8f7c72),_0x3fd318=await _0x3525b4[_0x2e2f37(0x46e)]();return _0x3fd318&&_0x3fd318['result']?_0x3fd318[_0x2e2f37(0x2c5)]:_0x17a511['fetsG'];}else _0x2bd369=_0x17a511[_0x2e2f37(0x33c)](_0x17a511[_0x2e2f37(0x2cb)](_0x31237a,-0x1a09+-0xeda*0x1+0x28e4),-0x813+-0x39*0x1f+-0xefe*-0x1),_0x57af8d['textCont'+_0x2e2f37(0x21a)]=_0x17a511['MEQvI'](_0x2e2f37(0x5f2),'.'[_0x2e2f37(0x694)](_0x1ef4fd));}catch(_0x299e5c){if(_0x17a511['BfoBS'](_0x2e2f37(0x343),_0x17a511[_0x2e2f37(0x540)])){const _0x26b101=_0x5ee107['toLowerC'+_0x2e2f37(0x3e0)]()[_0x2e2f37(0x1e0)]()[_0x2e2f37(0x340)](/\s+/g,'\x20');return _0x5676a7[_0x2e2f37(0x2cf)](_0x26b101);}else return _0x2e2f37(0x4f3);}}async function submitAuth(){const _0x35a83b=_0xd9b6d6,_0x36e10d={'mRQIh':'переключ'+_0x35a83b(0x1c8)+_0x35a83b(0x280)+_0x35a83b(0x393)+_0x35a83b(0x2f3),'NdQrS':_0x35a83b(0x1a4),'uqYyv':_0x35a83b(0x69b),'Ktfkv':'f-cid','DBuLI':_0x35a83b(0x4c9),'aJntV':_0x35a83b(0xc7)+_0x35a83b(0x5ad)+_0x35a83b(0x220)+'ary','LUpZR':_0x35a83b(0x3be),'anFzV':function(_0x244334,_0x18162e){return _0x244334(_0x18162e);},'Zhpcj':function(_0x45109d,_0x31242e){return _0x45109d!==_0x31242e;},'wcNHy':function(_0x25fb45,_0x151604,_0x53be16,_0x2538ba,_0xe92d69){return _0x25fb45(_0x151604,_0x53be16,_0x2538ba,_0xe92d69);},'QraRA':'➡\x20Продол'+'жить','vmGyG':'⛔\x20CID\x20не'+_0x35a83b(0x1a7)+_0x35a83b(0x691)+_0x35a83b(0x13f)+_0x35a83b(0x584)+_0x35a83b(0x299)+_0x35a83b(0x1b0),'CgDIt':'⛔\x20Имя\x20не'+_0x35a83b(0x462)+'ет\x20с\x20дан'+_0x35a83b(0x250)+_0x35a83b(0x26b)+'D.','YzNqj':_0x35a83b(0x209)+_0x35a83b(0x560)+_0x35a83b(0x234)+'дает\x20с\x20д'+_0x35a83b(0xe6)+_0x35a83b(0x196)+'CID.','qaUDT':function(_0x37add8,_0x266f8f){return _0x37add8!==_0x266f8f;},'drOFi':function(_0xf18fd2){return _0xf18fd2();},'KgWxO':_0x35a83b(0x58c),'JoXbI':function(_0x598022,_0x5a6aa5,_0xfa5b52,_0x4168b3){return _0x598022(_0x5a6aa5,_0xfa5b52,_0x4168b3);},'SBZxh':_0x35a83b(0x47c)+_0x35a83b(0x329),'vqGPF':_0x35a83b(0x3cd)+_0x35a83b(0x27e)},_0x3f77ac=document[_0x35a83b(0x422)+_0x35a83b(0x415)](_0x36e10d[_0x35a83b(0x3d2)]),_0x477e7f=document[_0x35a83b(0x422)+'ntById'](_0x35a83b(0x59c)),_0x3d0fdc=document['getEleme'+'ntById'](_0x35a83b(0x141)),_0x4d4312=document[_0x35a83b(0x422)+_0x35a83b(0x415)](_0x36e10d['Ktfkv']),_0xc1fa9b=document[_0x35a83b(0x422)+_0x35a83b(0x415)](_0x35a83b(0x5ae)),_0x3c908f=document[_0x35a83b(0x422)+_0x35a83b(0x415)](_0x36e10d[_0x35a83b(0x1b7)]),_0x4dfe69=document['querySel'+_0x35a83b(0x4ad)](_0x36e10d[_0x35a83b(0x2a7)]),_0x2db7cb=_0x3f77ac[_0x35a83b(0x363)][_0x35a83b(0x1e0)](),_0x3bd577=_0x477e7f[_0x35a83b(0x363)][_0x35a83b(0x1e0)]()[_0x35a83b(0x340)](/\s+/g,'\x20'),_0x3b7195=_0x3d0fdc[_0x35a83b(0x363)][_0x35a83b(0x1e0)]()[_0x35a83b(0x495)+'ase']();let _0x4b2c5b=!![];if(!/^\d{3,9}$/[_0x35a83b(0x6dd)](_0x2db7cb))_0x4d4312['classLis'+'t'][_0x35a83b(0x15d)](_0x36e10d['NdQrS']),_0x4b2c5b=![];else _0x4d4312[_0x35a83b(0xfc)+'t']['remove'](_0x35a83b(0x1a4));if(!/^[A-Z0-9]+(?:\.[A-Z0-9]+){2,4}$/['test'](_0x3b7195))_0x3c908f['classLis'+'t'][_0x35a83b(0x15d)](_0x36e10d[_0x35a83b(0x2b6)]),_0x4b2c5b=![];else _0x3c908f['classLis'+'t']['remove'](_0x36e10d[_0x35a83b(0x2b6)]);_0xc1fa9b[_0x35a83b(0xfc)+'t'][_0x35a83b(0x34d)](_0x36e10d[_0x35a83b(0x2b6)],_0x36e10d['LUpZR']);if(!/^[A-Za-z]+(?:[ '-][A-Za-z]+)+$/[_0x35a83b(0x6dd)](_0x3bd577))_0xc1fa9b[_0x35a83b(0xfc)+'t'][_0x35a83b(0x15d)](_0x36e10d['NdQrS']),_0x4b2c5b=![];else _0x36e10d[_0x35a83b(0x609)](isBannedName,_0x3bd577)&&(_0xc1fa9b[_0x35a83b(0xfc)+'t']['add'](_0x36e10d[_0x35a83b(0x619)]),_0x4b2c5b=![]);if(!_0x4b2c5b){sfx[_0x35a83b(0x408)]();return;}identity[_0x35a83b(0x577)]=_0x2db7cb,identity[_0x35a83b(0x197)]=_0x3bd577[_0x35a83b(0x340)](/\b\w/g,_0x132c76=>_0x132c76[_0x35a83b(0x495)+_0x35a83b(0x3e0)]()),identity[_0x35a83b(0x146)]=_0x3b7195,identity[_0x35a83b(0x4b6)]=document[_0x35a83b(0x422)+_0x35a83b(0x415)](_0x35a83b(0x4b6))['value'];const _0x5a31b6=document[_0x35a83b(0x422)+_0x35a83b(0x415)](_0x35a83b(0x5df));_0x5a31b6['style'][_0x35a83b(0xcd)]=_0x35a83b(0x396),_0x5a31b6['textCont'+_0x35a83b(0x21a)]='';if(APPROVAL[_0x35a83b(0x3cc)]&&APPROVAL['url']){if(_0x4dfe69){if(_0x36e10d[_0x35a83b(0x4b8)](_0x35a83b(0x579),'izXeR')){if(_0x46f329&&_0x30301c['hidden'])_0x5a4c07(_0x36e10d['mRQIh']);}else _0x4dfe69[_0x35a83b(0x601)]=!![],_0x4dfe69[_0x35a83b(0x557)+_0x35a83b(0x21a)]='Проверка'+'…';}const _0x2dae27=await _0x36e10d[_0x35a83b(0x128)](checkBaseRemote,identity[_0x35a83b(0x577)],identity[_0x35a83b(0x197)],identity[_0x35a83b(0x146)],identity['rank']);_0x4dfe69&&(_0x4dfe69[_0x35a83b(0x601)]=![],_0x4dfe69[_0x35a83b(0x557)+_0x35a83b(0x21a)]=_0x36e10d[_0x35a83b(0x3a6)]);const _0x52cf57={};_0x52cf57['no_cid']=_0x36e10d[_0x35a83b(0x2a1)],_0x52cf57[_0x35a83b(0x473)]=_0x36e10d['CgDIt'],_0x52cf57[_0x35a83b(0x29a)+'t']=_0x36e10d[_0x35a83b(0x3a1)],_0x52cf57[_0x35a83b(0x170)]='⛔\x20Указан'+_0x35a83b(0x511)+_0x35a83b(0x189)+'адает\x20с\x20'+_0x35a83b(0x507)+'по\x20этому'+'\x20CID.',_0x52cf57[_0x35a83b(0x4f3)]='⛔\x20Не\x20уда'+_0x35a83b(0x48f)+_0x35a83b(0x3f6)+_0x35a83b(0x66a)+'овторите'+'\x20попытку'+'.';const _0x5ac7a3=_0x52cf57;if(_0x36e10d[_0x35a83b(0x68c)](_0x2dae27,'ok')){_0x5a31b6[_0x35a83b(0x557)+_0x35a83b(0x21a)]=_0x5ac7a3[_0x2dae27]||_0x5ac7a3[_0x35a83b(0x4f3)],_0x5a31b6[_0x35a83b(0x204)][_0x35a83b(0xcd)]='block',sfx[_0x35a83b(0x408)]();return;}_0x36e10d[_0x35a83b(0x2e6)](requestAccess);}else _0x36e10d[_0x35a83b(0x2fc)]!==_0x35a83b(0x125)?_0x36e10d[_0x35a83b(0x36e)](switchScreen,_0x36e10d['SBZxh'],_0x36e10d[_0x35a83b(0x271)],startIntroTimer):(_0x4111c9[_0x35a83b(0xfc)+'t'][_0x35a83b(0x15d)](_0x36e10d['NdQrS']),_0x375242=![]);}function startIntroTimer(){const _0xb8e83=_0xd9b6d6,_0x5aeb67={'yuMRj':function(_0x2a0b3d,_0x40f746){return _0x2a0b3d(_0x40f746);},'kJLhU':function(_0x2cdf51,_0x935ad2){return _0x2cdf51<=_0x935ad2;},'faHKJ':_0xb8e83(0x608),'MiwzN':_0xb8e83(0x6e8)+'er','OetjZ':function(_0x3db23c,_0x13a158,_0x3768c4){return _0x3db23c(_0x13a158,_0x3768c4);}};let _0x233617=INTRO_LIMIT;document['getEleme'+_0xb8e83(0x415)](_0x5aeb67['MiwzN'])[_0xb8e83(0x557)+_0xb8e83(0x21a)]=fmt(_0x233617),introTimerId=_0x5aeb67[_0xb8e83(0x144)](setInterval,()=>{const _0x311e3c=_0xb8e83;_0x233617--,document[_0x311e3c(0x422)+_0x311e3c(0x415)]('introTim'+'er')[_0x311e3c(0x557)+_0x311e3c(0x21a)]=_0x5aeb67[_0x311e3c(0x676)](fmt,Math[_0x311e3c(0x3f9)](0xa*0x3ad+-0x27e+-0x5b6*0x6,_0x233617));if(_0x5aeb67[_0x311e3c(0x3e4)](_0x233617,0x326+-0x6e5*0x1+0x3bf)){_0x5aeb67[_0x311e3c(0x676)](clearInterval,introTimerId),introTime=!![],document['getEleme'+_0x311e3c(0x415)](_0x5aeb67[_0x311e3c(0x2a4)])[_0x311e3c(0x601)]=!![],document[_0x311e3c(0x422)+_0x311e3c(0x415)]('introTim'+'er')[_0x311e3c(0x557)+_0x311e3c(0x21a)]='время\x20вы'+_0x311e3c(0x3ff);const _0x3659e6=document[_0x311e3c(0x659)+'ector']('#screen-'+_0x311e3c(0x195)+'arnbox');if(_0x3659e6)_0x3659e6['innerHTM'+'L']='<span\x20st'+_0x311e3c(0x483)+_0x311e3c(0x434)+'-bad);fo'+_0x311e3c(0x50f)+_0x311e3c(0x58b)+_0x311e3c(0x655)+_0x311e3c(0x11b)+_0x311e3c(0x376)+'истекло.'+_0x311e3c(0x67a)+_0x311e3c(0x436)+_0x311e3c(0x644)+_0x311e3c(0x25c)+_0x311e3c(0x38e)+_0x311e3c(0x2ad)+'чтобы\x20по'+_0x311e3c(0x69a)+_0x311e3c(0x309)+_0x311e3c(0x3ea);}},-0xa75+-0x152+-0x1*-0xfaf);}async function startTest(){const _0xec712e=_0xd9b6d6,_0x1f2aa9={'OlbVk':_0xec712e(0x37c),'NiWce':function(_0x37bbef,_0x2da58d){return _0x37bbef+_0x2da58d;},'RMzGD':function(_0x53b893,_0x52617a){return _0x53b893+_0x52617a;},'LDJtw':function(_0x2e6740,_0x1f8668){return _0x2e6740(_0x1f8668);},'YbZpd':function(_0x402ad1,_0x29d545){return _0x402ad1<=_0x29d545;},'Wnlam':function(_0x33c0b0,_0x108d15){return _0x33c0b0<=_0x108d15;},'wpqLL':function(_0x550b37,_0x1a1f06){return _0x550b37(_0x1a1f06);},'vMaDl':'testTime'+'r','RIjKe':_0xec712e(0x157),'DJaOc':function(_0x5c1ad2,_0x30afc2){return _0x5c1ad2(_0x30afc2);},'JhKCG':'rank','uVldK':function(_0x54c7e0,_0x2d92a8){return _0x54c7e0===_0x2d92a8;},'SQYiM':function(_0x2e3381,_0x2cc1d3){return _0x2e3381(_0x2cc1d3);},'PsOkq':function(_0x2ee927,_0x19073e){return _0x2ee927-_0x19073e;},'kwioi':function(_0x99ce34,_0x592206){return _0x99ce34(_0x592206);},'GCufH':_0xec712e(0x10e),'MsZmC':function(_0x1e550a,_0x447196,_0x3c0ba2,_0x14d22a){return _0x1e550a(_0x447196,_0x3c0ba2,_0x14d22a);},'OUpKe':'screen-i'+_0xec712e(0x27e),'zbuOO':'screen-t'+_0xec712e(0x538)};if(!document['getEleme'+_0xec712e(0x415)](_0xec712e(0x6bf))[_0xec712e(0xee)]||introTime)return;_0x1f2aa9[_0xec712e(0x2ce)](clearInterval,introTimerId);const _0x238ada=document['getEleme'+_0xec712e(0x415)](_0x1f2aa9[_0xec712e(0x2ed)]),_0x278591=_0x238ada[_0xec712e(0x2f0)][_0x238ada['selected'+'Index']],_0x24e4a5=+_0x278591['dataset']['q'],_0x1b39ae=_0x1f2aa9[_0xec712e(0x627)](_0x278591[_0xec712e(0x2dd)][_0xec712e(0x1e8)],'1');curTestLimit=+_0x278591[_0xec712e(0x2dd)][_0xec712e(0x6c3)+'t']||TEST_LIMIT;let _0x1f63de;if(_0x1b39ae){const _0x4b7250=shuffle(BANK_ALL[_0xec712e(0x62e)](_0x1aa9b0=>_0x1aa9b0[_0xec712e(0xe9)]==='hard')),_0x19f2a4=_0x1f2aa9[_0xec712e(0x166)](shuffle,BANK_ALL[_0xec712e(0x62e)](_0x3d0e4d=>_0x3d0e4d['lvl']==='base')),_0x34710c=Math[_0xec712e(0x108)](_0x4b7250['length'],Math[_0xec712e(0x30c)](_0x24e4a5*(-0x686+-0x65b*-0x3+-0xc8b+0.6)));_0x1f63de=_0x1f2aa9[_0xec712e(0x145)](shuffle,[..._0x4b7250[_0xec712e(0x6bb)](-0xc82+0x12*0x79+0x1*0x400,_0x34710c),..._0x19f2a4[_0xec712e(0x6bb)](0xc5*-0x1d+-0x61*-0x1b+-0x2*-0x60b,_0x1f2aa9[_0xec712e(0x5a4)](_0x24e4a5,_0x34710c))]);}else _0x1f63de=_0x1f2aa9[_0xec712e(0x6b9)](shuffle,BANK_ALL['filter'](_0x44a123=>_0x44a123['lvl']===_0xec712e(0x320)));current=_0x1f63de['slice'](-0x7e2*0x2+0x1545+-0x581,_0x24e4a5)['map'](_0x4c763a=>({..._0x4c763a,'user':null})),document[_0xec712e(0x422)+'ntById'](_0xec712e(0x692))[_0xec712e(0xf7)+'L']=_0xec712e(0x6f4)+'>'+_0x278591[_0xec712e(0x363)]+('</b><br>'+_0xec712e(0x1d2)+':\x20<b>')+_0x24e4a5+(_0xec712e(0x3e5)+_0xec712e(0x5a5)+_0xec712e(0x5ce))+_0x278591[_0xec712e(0x2dd)][_0xec712e(0x13d)]+'</b>';const _0x1a4ff2=document[_0xec712e(0x422)+'ntById']('quiz');_0x1a4ff2['innerHTM'+'L']='',current[_0xec712e(0x4a5)]((_0x29fb9e,_0x392d4a)=>{const _0x521c66=_0xec712e,_0x3e6b74=document['createEl'+_0x521c66(0x3c4)](_0x1f2aa9[_0x521c66(0x4e6)]);_0x3e6b74[_0x521c66(0x29b)+'e']='q',_0x3e6b74['id']=_0x1f2aa9[_0x521c66(0x4ee)]('q',_0x392d4a),_0x3e6b74[_0x521c66(0xf7)+'L']=_0x521c66(0x13a)+_0x521c66(0x4f7)+_0x521c66(0x380)+_0x521c66(0x61a)+_0x1f2aa9[_0x521c66(0x20f)](_0x392d4a,0x347*-0x2+0x188+0x507)+_0x521c66(0x2e9)+_0x29fb9e['t']+(_0x521c66(0x350)+_0x521c66(0x4cd)+_0x521c66(0x482)+'\x22ans\x22>\x0a\x20'+_0x521c66(0x3d5)+_0x521c66(0x119)+_0x521c66(0x244))+_0x392d4a+(_0x521c66(0x2f1)+_0x521c66(0x1da)+'(')+_0x392d4a+(_0x521c66(0x32d)+_0x521c66(0x6fe)+_0x521c66(0x565)+_0x521c66(0x69f)+_0x521c66(0x1c3)+_0x521c66(0x503))+_0x392d4a+(_0x521c66(0x5c4)+_0x521c66(0x1da)+'(')+_0x392d4a+(',false)\x22'+_0x521c66(0x4fd)+_0x521c66(0x5f7)+_0x521c66(0x13a)+_0x521c66(0x2bd)+'\x20\x20\x20\x20<div'+'\x20class=\x22'+'reveal\x22\x20'+_0x521c66(0x16f))+_0x392d4a+_0x521c66(0x6d6),_0x1a4ff2[_0x521c66(0x370)+_0x521c66(0x418)](_0x3e6b74);}),document[_0xec712e(0x422)+_0xec712e(0x415)]('finishBt'+'n')['classLis'+'t'][_0xec712e(0x34d)](_0x1f2aa9[_0xec712e(0x123)]),setStatus(![]),_0x1f2aa9[_0xec712e(0x45a)](switchScreen,_0x1f2aa9[_0xec712e(0x1ff)],_0x1f2aa9[_0xec712e(0x5ef)],()=>{const _0x5838e1=_0xec712e;testActive=!![],cheated=![],cheatReason='',testStartMs=Date[_0x5838e1(0x336)]();const _0x436490=document['getEleme'+_0x5838e1(0x415)](_0x1f2aa9[_0x5838e1(0x34e)]);let _0x10338f=curTestLimit;_0x436490['classLis'+'t'][_0x5838e1(0x34d)](_0x1f2aa9[_0x5838e1(0x60e)]),_0x436490['textCont'+_0x5838e1(0x21a)]='⏳\x20'+_0x1f2aa9[_0x5838e1(0x2d5)](fmt,_0x10338f),testTimerId=setInterval(()=>{const _0x28ce77=_0x5838e1;if(!testActive){_0x1f2aa9[_0x28ce77(0x166)](clearInterval,testTimerId);return;}_0x10338f--,_0x436490[_0x28ce77(0x557)+_0x28ce77(0x21a)]='⏳\x20'+fmt(Math['max'](-0x3*0x9ff+-0x20af+0x3eac,_0x10338f));if(_0x1f2aa9[_0x28ce77(0x3fc)](_0x10338f,-0x1*-0x899+-0x2294+0x1*0x1a37))_0x436490['classLis'+'t'][_0x28ce77(0x15d)](_0x28ce77(0x157));_0x1f2aa9[_0x28ce77(0x4c6)](_0x10338f,-0x2*0x182+-0x13eb+-0x39*-0x67)&&(_0x1f2aa9[_0x28ce77(0x166)](clearInterval,testTimerId),_0x1f2aa9[_0x28ce77(0x2ce)](finishTest,'timeout'));},-0x1*0x1a6e+0x1a2c+0x42a),document[_0x5838e1(0x469)+'Element'][_0x5838e1(0x6da)+'ullscree'+'n']?.()['catch'](()=>{});});}function setStatus(_0xaec858){const _0x2ac471=_0xd9b6d6,_0xb1f890={};_0xb1f890[_0x2ac471(0x402)]=_0x2ac471(0x6c4),_0xb1f890[_0x2ac471(0x4f0)]=_0x2ac471(0x6a2)+_0x2ac471(0x6fd)+'я\x20честно';const _0x45a09e=_0xb1f890,_0x57b44b=document[_0x2ac471(0x422)+_0x2ac471(0x415)](_0x45a09e[_0x2ac471(0x402)]);_0xaec858?(_0x57b44b[_0x2ac471(0x29b)+'e']='status\x20b'+'ad',_0x57b44b[_0x2ac471(0x557)+_0x2ac471(0x21a)]=_0x2ac471(0x18b)+_0x2ac471(0x318)+_0x2ac471(0x293)+'е'):(_0x57b44b['classNam'+'e']='status',_0x57b44b['textCont'+_0x2ac471(0x21a)]=_0x45a09e[_0x2ac471(0x4f0)]);}function pick(_0x3cafba,_0x2746c1){const _0x4e452c=_0xd9b6d6,_0x5b1f49={};_0x5b1f49[_0x4e452c(0x65c)]=_0x4e452c(0x39f)+'1',_0x5b1f49['hQyEd']=function(_0x421e40,_0x320763){return _0x421e40+_0x320763;},_0x5b1f49['dzUVE']=function(_0x3842ab,_0x14454e){return _0x3842ab+_0x14454e;},_0x5b1f49['oSgHg']=function(_0x2934f2,_0x1bb265){return _0x2934f2===_0x1bb265;},_0x5b1f49[_0x4e452c(0x282)]=function(_0x160aeb,_0x1d0fb0){return _0x160aeb+_0x1d0fb0;},_0x5b1f49[_0x4e452c(0xe8)]=_0x4e452c(0x6d5);const _0x5a956c=_0x5b1f49,_0x16e2b5=_0x5a956c[_0x4e452c(0x65c)][_0x4e452c(0x285)]('|');let _0x234611=0xec*-0x14+-0x61b+0x188b;while(!![]){switch(_0x16e2b5[_0x234611++]){case'0':document['getEleme'+_0x4e452c(0x415)](_0x5a956c[_0x4e452c(0x553)](_0x5a956c[_0x4e452c(0x42c)]('q',_0x3cafba),'t'))['classLis'+'t']['toggle'](_0x4e452c(0x6d5),_0x5a956c[_0x4e452c(0x23e)](_0x2746c1,!![]));continue;case'1':document[_0x4e452c(0x422)+_0x4e452c(0x415)](_0x5a956c[_0x4e452c(0x282)]('q'+_0x3cafba,'f'))[_0x4e452c(0xfc)+'t'][_0x4e452c(0x153)](_0x5a956c['kLPvB'],_0x5a956c[_0x4e452c(0x23e)](_0x2746c1,![]));continue;case'2':if(!testActive)return;continue;case'3':sfx[_0x4e452c(0x35f)]();continue;case'4':current[_0x3cafba][_0x4e452c(0x2be)]=_0x2746c1;continue;}break;}}function confirmStart(){const _0x1a8a00=_0xd9b6d6,_0x54c17c={};_0x54c17c['iimBJ']=_0x1a8a00(0x10e);const _0x375ce5=_0x54c17c;if(document['getEleme'+_0x1a8a00(0x415)](_0x1a8a00(0x608))[_0x1a8a00(0x601)])return;sfx[_0x1a8a00(0x35f)](),document['getEleme'+_0x1a8a00(0x415)](_0x1a8a00(0x353)+'rlay')[_0x1a8a00(0xfc)+'t']['remove'](_0x375ce5[_0x1a8a00(0x104)]);}function closeStart(){const _0x423448=_0xd9b6d6,_0x31b110={};_0x31b110['hOEuE']=_0x423448(0x10e);const _0x25669a=_0x31b110;document[_0x423448(0x422)+_0x423448(0x415)](_0x423448(0x353)+'rlay')[_0x423448(0xfc)+'t']['add'](_0x25669a[_0x423448(0x4f6)]);}function confirmFinish(){const _0xd68bb7=_0xd9b6d6;if(!testActive)return;sfx[_0xd68bb7(0x35f)](),document['getEleme'+_0xd68bb7(0x415)](_0xd68bb7(0x60b)+_0xd68bb7(0xda))[_0xd68bb7(0xfc)+'t']['remove'](_0xd68bb7(0x10e));}function closeConfirm(){const _0x53effb=_0xd9b6d6,_0x29db90={};_0x29db90['LZnmf']=_0x53effb(0x60b)+_0x53effb(0xda);const _0x43fa7b=_0x29db90;document[_0x53effb(0x422)+'ntById'](_0x43fa7b[_0x53effb(0x58d)])[_0x53effb(0xfc)+'t'][_0x53effb(0x15d)](_0x53effb(0x10e));}function finishTest(_0x8ce64d){const _0x1a0da4=_0xd9b6d6,_0x2612cf={'KKJFA':function(_0x5b9005,_0x181d8e){return _0x5b9005>=_0x181d8e;},'iZaFu':function(_0x2375b2,_0x75d132){return _0x2375b2(_0x75d132);},'vgBFi':_0x1a0da4(0x353)+_0x1a0da4(0x133),'owiHf':'hidden','UkBqT':function(_0x2c98d2,_0x175780){return _0x2c98d2===_0x175780;},'kHtjw':function(_0x3cada4,_0x3bdebe){return _0x3cada4===_0x3bdebe;},'kiuzp':_0x1a0da4(0x494),'OQVyh':'qSwrW','lYveY':function(_0xd5314b,_0x5edb44){return _0xd5314b(_0x5edb44);},'ihMjc':_0x1a0da4(0x355),'bGrBZ':function(_0x29baf8,_0x1d6011){return _0x29baf8-_0x1d6011;},'RmWWo':'timeout','YQaNu':function(_0x4bf1bc,_0x2da923){return _0x4bf1bc<=_0x2da923;},'urnnJ':function(_0x5ebcd4,_0xb0ab79){return _0x5ebcd4-_0xb0ab79;},'JWUEu':_0x1a0da4(0x623),'pLbXN':_0x1a0da4(0x41f)+'рван\x20из-'+_0x1a0da4(0x25f)+_0x1a0da4(0x330)+'вил.\x20Рез'+_0x1a0da4(0xdd)+_0x1a0da4(0x212)+_0x1a0da4(0x342),'RgziM':'Проверка'+'\x20на\x2010-1'+_0x1a0da4(0x24e)+_0x1a0da4(0x3da)+'зультат\x20'+'зафиксир'+_0x1a0da4(0x6c6),'nWiII':_0x1a0da4(0x559)+_0x1a0da4(0x56c)};if(!testActive)return;testActive=![],_0x2612cf[_0x1a0da4(0x5f0)](clearInterval,testTimerId);document[_0x1a0da4(0x464)+_0x1a0da4(0x264)+'t']&&(_0x2612cf[_0x1a0da4(0xc8)]!==_0x2612cf['ihMjc']?(_0x567c35['textCont'+_0x1a0da4(0x21a)]=_0x42085c[_0x1a0da4(0x6bb)](-0x34+-0xcf2+0x42*0x33,++_0x415cf3),_0x2612cf[_0x1a0da4(0x4a7)](_0x252d61,_0xd51fa4[_0x1a0da4(0x1bf)])&&(_0x2612cf['iZaFu'](_0x320bb1,_0xdec6d1),_0x5ade3b[_0x1a0da4(0x204)][_0x1a0da4(0x62c)+_0x1a0da4(0x5fa)]=_0x1a0da4(0x396))):document[_0x1a0da4(0x5d3)+'screen']()[_0x1a0da4(0x6db)](()=>{}));const _0x494549=document[_0x1a0da4(0x422)+_0x1a0da4(0x415)](_0x1a0da4(0x4b6)),_0x3fd367=_0x494549[_0x1a0da4(0x2f0)][_0x494549[_0x1a0da4(0x50b)+_0x1a0da4(0x346)]],_0x50046c=+_0x3fd367[_0x1a0da4(0x2dd)][_0x1a0da4(0x13d)];let _0x464bc2=-0x5*0x30b+-0x2149+0x3080,_0x2e3fdf=-0x19*0xab+-0x12b1+0x3c*0x97;current['forEach']((_0x2fbbc4,_0x5131b0)=>{const _0x32bbde=_0x1a0da4,_0x9415e7=_0x2612cf[_0x32bbde(0x639)](_0x2fbbc4[_0x32bbde(0x2be)],_0x2fbbc4['a']);_0x2612cf[_0x32bbde(0x639)](_0x2fbbc4[_0x32bbde(0x2be)],null)&&(_0x2612cf['kHtjw'](_0x2612cf['kiuzp'],_0x2612cf[_0x32bbde(0x3e6)])?_0x3a9d8a[_0x32bbde(0x422)+'ntById'](HsPyXO[_0x32bbde(0xe0)])['classLis'+'t'][_0x32bbde(0x15d)](HsPyXO[_0x32bbde(0x4f2)]):_0x2e3fdf++);if(!_0x9415e7)_0x464bc2++;});const _0x5a30f0=current[_0x1a0da4(0x1bf)],_0x653f3d=_0x2612cf[_0x1a0da4(0x18a)](_0x5a30f0,_0x464bc2),_0x868a77=_0x2612cf[_0x1a0da4(0x639)](_0x8ce64d,_0x2612cf['RmWWo']),_0x4bb0f5=!cheated&&!_0x868a77&&_0x2612cf[_0x1a0da4(0x3f3)](_0x464bc2,_0x50046c),_0x53e91c=Math['max'](-0x183e+-0x17*0x191+-0x3c45*-0x1,Math[_0x1a0da4(0x227)](_0x2612cf['urnnJ'](Date[_0x1a0da4(0x336)](),testStartMs)/(0x123*-0xb+-0x597+0x2*0xb00)));result={'rank':_0x3fd367[_0x1a0da4(0x363)],'total':_0x5a30f0,'correct':_0x653f3d,'wrong':_0x464bc2,'unanswered':_0x2e3fdf,'limit':_0x50046c,'pass':_0x4bb0f5,'cheated':cheated,'cheatReason':cheatReason,'timeout':_0x868a77,'spent':_0x53e91c,'date':new Date()[_0x1a0da4(0x38d)+_0x1a0da4(0xd6)](_0x2612cf[_0x1a0da4(0x529)])},sendResult();const _0x9c8fc8=document[_0x1a0da4(0x422)+'ntById'](_0x1a0da4(0xfd));if(_0x9c8fc8){if(result[_0x1a0da4(0xca)])_0x9c8fc8[_0x1a0da4(0xf7)+'L']=_0x2612cf[_0x1a0da4(0x17b)];else{if(result[_0x1a0da4(0x6ef)])_0x9c8fc8['innerHTM'+'L']='Время\x20на'+_0x1a0da4(0x172)+_0x1a0da4(0x543)+_0x1a0da4(0x2b4)+_0x1a0da4(0x3ec)+'льтат\x20за'+_0x1a0da4(0x338)+_0x1a0da4(0x327);else _0x9c8fc8[_0x1a0da4(0xf7)+'L']=_0x2612cf[_0x1a0da4(0x6b3)];}}switchScreen(_0x1a0da4(0x297)+_0x1a0da4(0x538),_0x2612cf['nWiII']);}function showCert(){const _0x1f96fe=_0xd9b6d6,_0x27cef4={'vbXSS':function(_0x3608e5,_0x1960a2,_0x55dc30){return _0x3608e5(_0x1960a2,_0x55dc30);},'PUGTA':_0x1f96fe(0x536)+'РОВЕРКИ\x20'+'НА\x2010-10'+'3','bRtDd':function(_0xb608d0,_0x9d61c9){return _0xb608d0+_0x9d61c9;},'YIgTu':function(_0x2978cc,_0x3e9bfe){return _0x2978cc+_0x3e9bfe;},'LcCBS':function(_0x4e7e3b,_0x1ce61e){return _0x4e7e3b+_0x1ce61e;},'pDYeU':function(_0x51e2c0,_0x494395){return _0x51e2c0+_0x494395;},'QbUuJ':'превышен'+_0x1f96fe(0x368)+_0x1f96fe(0xef),'pTlKP':_0x1f96fe(0xd9),'Weguo':'все\x20треб'+'ования\x20в'+_0x1f96fe(0x690),'PxFmu':_0x1f96fe(0x698),'fvUxC':_0x1f96fe(0x6ec)+_0x1f96fe(0x424)+_0x1f96fe(0x1c1)+'АТ\x20АННУЛ'+_0x1f96fe(0x6c9),'IubDU':_0x1f96fe(0x61b),'zgbRE':'❌\x20ТЕСТ\x20Н'+_0x1f96fe(0x11f)+_0x1f96fe(0x621),'xyglb':'certBody','ZlgVS':function(_0x313247,_0x378574){return _0x313247+_0x378574;},'tzhZy':'🔴\x20наруше'+_0x1f96fe(0x5ed),'NkzVh':function(_0x384307,_0x562c25,_0x50ecf1,_0x3a9425){return _0x384307(_0x562c25,_0x50ecf1,_0x3a9425);},'GfMTF':_0x1f96fe(0x10e),'GgiGJ':_0x1f96fe(0x297)+_0x1f96fe(0x538)};if(!result)return;const _0x7d2ee2=result;let _0x221713;if(_0x7d2ee2[_0x1f96fe(0xca)])_0x221713=_0x1f96fe(0x293)+_0x1f96fe(0x4f5)+':\x20'+_0x7d2ee2['cheatRea'+_0x1f96fe(0x369)];else{if(_0x7d2ee2[_0x1f96fe(0x6ef)])_0x221713=_0x27cef4[_0x1f96fe(0x1ef)](_0x27cef4['bRtDd'](_0x1f96fe(0x615)+'время\x20на'+_0x1f96fe(0x172)+_0x1f96fe(0x543)+_0x1f96fe(0x4d3),fmt(curTestLimit)),')');else{if(!_0x7d2ee2[_0x1f96fe(0x61b)])_0x221713=_0x27cef4[_0x1f96fe(0x4f4)](_0x27cef4['LcCBS'](_0x27cef4[_0x1f96fe(0x54c)](_0x27cef4['QbUuJ'],_0x7d2ee2[_0x1f96fe(0x331)])+_0x27cef4[_0x1f96fe(0x554)],_0x7d2ee2[_0x1f96fe(0x47a)]),')');else _0x221713=_0x27cef4[_0x1f96fe(0x591)];}}const _0x2f7b2b={};_0x2f7b2b[_0x1f96fe(0x21f)]=_0x27cef4[_0x1f96fe(0x35c)],_0x2f7b2b[_0x1f96fe(0x6b0)]=_0x27cef4[_0x1f96fe(0x517)];const _0x2ac724={};_0x2ac724[_0x1f96fe(0x21f)]=_0x27cef4[_0x1f96fe(0x35c)],_0x2ac724[_0x1f96fe(0x6b0)]=_0x1f96fe(0x6ec)+_0x1f96fe(0x424)+'\x20ВРЕМЯ\x20И'+_0x1f96fe(0x2d0);const _0x42b47d={};_0x42b47d[_0x1f96fe(0x21f)]=_0x27cef4[_0x1f96fe(0x38f)],_0x42b47d['txt']=_0x1f96fe(0x305)+'ДАН';const _0x15b905={};_0x15b905[_0x1f96fe(0x21f)]=_0x27cef4['PxFmu'],_0x15b905[_0x1f96fe(0x6b0)]=_0x27cef4['zgbRE'];const _0x1a2550=_0x7d2ee2[_0x1f96fe(0xca)]?_0x2f7b2b:_0x7d2ee2[_0x1f96fe(0x6ef)]?_0x2ac724:_0x7d2ee2[_0x1f96fe(0x61b)]?_0x42b47d:_0x15b905,_0x4d058f='<img\x20src'+_0x1f96fe(0x45b)+_0x1f96fe(0x1ac)+'ymbol\x20(1'+_0x1f96fe(0x612)+_0x1f96fe(0x4e8)+'mbine-lo'+_0x1f96fe(0x223)+_0x1f96fe(0x535)+_0x1f96fe(0x302)+_0x1f96fe(0x439)+'x;margin'+_0x1f96fe(0x17d)+_0x1f96fe(0x2f6)+_0x1f96fe(0x673);document['getEleme'+_0x1f96fe(0x415)](_0x27cef4[_0x1f96fe(0x382)])[_0x1f96fe(0xf7)+'L']=_0x1f96fe(0x32a)+_0x4d058f+(_0x1f96fe(0x5e9)+_0x1f96fe(0x217)+_0x1f96fe(0x3f4)+_0x1f96fe(0x574)+_0x1f96fe(0x273)+'tle\x22></s'+'pan></h2'+'>\x0a\x20\x20\x20\x20<d'+_0x1f96fe(0x395)+_0x1f96fe(0x10c)+_0x1f96fe(0x522)+_0x1f96fe(0x2b1)+_0x1f96fe(0x645)+_0x1f96fe(0x379)+_0x1f96fe(0x660)+_0x1f96fe(0x1fe)+_0x1f96fe(0x3ba)+_0x1f96fe(0x366)+_0x1f96fe(0x1d6)+'СУС\x20НАДЗ'+'ОРА\x20·\x20СИ'+'ТИ-17</d'+_0x1f96fe(0x386)+_0x1f96fe(0x2fd)+_0x1f96fe(0x492)+_0x1f96fe(0x4ca)+'e;font-s'+_0x1f96fe(0x2e2)+_0x1f96fe(0x6fa)+_0x1f96fe(0x5bf)+_0x1f96fe(0x486)+_0x1f96fe(0x1fa)+_0x1f96fe(0xd0)+_0x1f96fe(0x231)+_0x1f96fe(0x182)+_0x1f96fe(0x482)+'\x22verdict'+'\x20')+_0x1a2550['cls']+'\x22>'+_0x1a2550[_0x1f96fe(0x6b0)]+(_0x1f96fe(0x350)+_0x1f96fe(0x5a3)+_0x1f96fe(0xeb)+_0x1f96fe(0x645)+_0x1f96fe(0x532)+_0x1f96fe(0x5b5)+_0x1f96fe(0x358)+_0x1f96fe(0x4a9)+_0x1f96fe(0x383))+_0x221713+('</b></di'+_0x1f96fe(0x254)+_0x1f96fe(0x18f)+_0x1f96fe(0x19d)+_0x1f96fe(0x5c3)+_0x1f96fe(0x5fe)+_0x1f96fe(0x5d6)+_0x1f96fe(0x680))+identity[_0x1f96fe(0x197)]+('</td></t'+_0x1f96fe(0x53c)+'\x20<tr><td'+_0x1f96fe(0x2b9)+_0x1f96fe(0x44d)+_0x1f96fe(0x279))+identity[_0x1f96fe(0x577)]+(_0x1f96fe(0x695)+_0x1f96fe(0x53c)+_0x1f96fe(0x106)+_0x1f96fe(0x3b1)+_0x1f96fe(0x64f)+_0x1f96fe(0x6f8))+identity[_0x1f96fe(0x146)]+('</td></t'+_0x1f96fe(0x53c)+_0x1f96fe(0x106)+_0x1f96fe(0x173)+_0x1f96fe(0x3e2))+_0x7d2ee2[_0x1f96fe(0x4b6)]+(_0x1f96fe(0x695)+_0x1f96fe(0x53c)+'\x20<tr><td'+'>Правиль'+'ных\x20отве'+_0x1f96fe(0x416)+'<td>')+_0x7d2ee2['correct']+_0x1f96fe(0xd9)+_0x7d2ee2[_0x1f96fe(0x1f8)]+(_0x1f96fe(0x695)+_0x1f96fe(0x53c)+_0x1f96fe(0x106)+_0x1f96fe(0x5e4)+_0x1f96fe(0x6ae))+_0x7d2ee2[_0x1f96fe(0x331)]+(_0x1f96fe(0x695)+_0x1f96fe(0x53c)+_0x1f96fe(0x106)+_0x1f96fe(0x4d1)+_0x1f96fe(0x284)+_0x1f96fe(0x680))+_0x7d2ee2[_0x1f96fe(0x36f)+'ed']+(_0x1f96fe(0x695)+_0x1f96fe(0x53c)+_0x1f96fe(0x106)+_0x1f96fe(0x6f7)+_0x1f96fe(0x6dc)+_0x1f96fe(0x3e2))+_0x7d2ee2[_0x1f96fe(0x47a)]+('</td></t'+_0x1f96fe(0x53c)+_0x1f96fe(0x106)+'>Затраче'+_0x1f96fe(0x41e)+_0x1f96fe(0x2da)+_0x1f96fe(0x279))+fmt(_0x7d2ee2[_0x1f96fe(0x502)])+(_0x1f96fe(0x695)+_0x1f96fe(0x53c)+_0x1f96fe(0x106)+'>Честнос'+_0x1f96fe(0x3fa)+_0x1f96fe(0x279))+(_0x7d2ee2[_0x1f96fe(0xca)]?_0x27cef4[_0x1f96fe(0x6a5)](_0x27cef4[_0x1f96fe(0x256)],_0x7d2ee2[_0x1f96fe(0x40d)+_0x1f96fe(0x369)])+')':_0x1f96fe(0x551)+'ена')+(_0x1f96fe(0x695)+_0x1f96fe(0x53c)+_0x1f96fe(0x106)+'>Дата\x20и\x20'+'время</t'+_0x1f96fe(0x3e2))+_0x7d2ee2[_0x1f96fe(0x1f1)]+(_0x1f96fe(0x695)+_0x1f96fe(0x53c)+'\x20<tr><td'+_0x1f96fe(0x24b)+'ь</td><t'+_0x1f96fe(0x1f6)+_0x1f96fe(0x352)+_0x1f96fe(0x53a)+'d></tr>\x0a'+_0x1f96fe(0x3c7)+_0x1f96fe(0x52c)+_0x1f96fe(0x114)+_0x1f96fe(0x1a0)+_0x1f96fe(0x64d)+'=\x22font-s'+'ize:11px'+_0x1f96fe(0x3d9)+_0x1f96fe(0x2a5)+'.5px;wor'+_0x1f96fe(0x201)+'break-al'+_0x1f96fe(0x44e)+_0x1f96fe(0x236)+'\x22>')+(approvalToken||'—')+(_0x1f96fe(0x695)+_0x1f96fe(0x26d)+_0x1f96fe(0x610)+'\x20\x20\x20\x20<div'+_0x1f96fe(0x582)+_0x1f96fe(0x1f7)+_0x1f96fe(0x3ce)+_0x1f96fe(0x589)+'12px;mar'+_0x1f96fe(0x37b)+_0x1f96fe(0x2a6)+_0x1f96fe(0x642)+_0x1f96fe(0x35b)+_0x1f96fe(0x193)+_0x1f96fe(0x14d)+'икат.\x20Но'+_0x1f96fe(0x114)+_0x1f96fe(0x314)+_0x1f96fe(0x6d1)+_0x1f96fe(0x5d8)+'яции.</d'+_0x1f96fe(0x3fe)),_0x27cef4[_0x1f96fe(0x5cb)](buildPrintArea,_0x7d2ee2,_0x1a2550,_0x221713);const _0x201733=!document[_0x1f96fe(0x422)+_0x1f96fe(0x415)](_0x1f96fe(0x559)+'one')[_0x1f96fe(0xfc)+'t'][_0x1f96fe(0x24f)](_0x27cef4[_0x1f96fe(0x24c)])?_0x1f96fe(0x559)+_0x1f96fe(0x56c):_0x27cef4[_0x1f96fe(0x404)];_0x27cef4['NkzVh'](switchScreen,_0x201733,_0x1f96fe(0x22c)+'ert',()=>{const _0x8d0734=_0x1f96fe;_0x27cef4[_0x8d0734(0x405)](typeText,document[_0x8d0734(0x422)+_0x8d0734(0x415)](_0x8d0734(0x354)+'le'),_0x27cef4['PUGTA']),_0x27cef4[_0x8d0734(0x405)](setTimeout,()=>_0x7d2ee2[_0x8d0734(0x61b)]?sfx['ok']():sfx['bad'](),-0x169*0x13+0xa7d+0x11de);});}function buildPrintArea(_0x2f032c,_0x460ef1,_0x20f26e){const _0x4329f9=_0xd9b6d6,_0x180a2c={'Xhevi':function(_0x3a063f,_0x1db1b3){return _0x3a063f(_0x1db1b3);},'mOtoO':function(_0x5b577d,_0x49a6c4){return _0x5b577d+_0x49a6c4;},'mWKqL':'нарушена'+'\x20(','KNgES':'соблюден'+'а','guenm':function(_0x4c32de,_0x442337){return _0x4c32de||_0x442337;}};document[_0x4329f9(0x422)+_0x4329f9(0x415)](_0x4329f9(0x539)+'a')[_0x4329f9(0xf7)+'L']=_0x4329f9(0x182)+_0x4329f9(0x482)+_0x4329f9(0x3a3)+_0x4329f9(0x69f)+_0x4329f9(0x620)+'=\x22Combin'+_0x4329f9(0x1ac)+'ymbol\x20(1'+_0x4329f9(0x167)+_0x4329f9(0x30f)+_0x4329f9(0x3e9)+_0x4329f9(0xea)+_0x4329f9(0x616)+'А\x2010-103'+'</h1>\x0a\x20\x20'+_0x4329f9(0x459)+'\x20class=\x22'+_0x4329f9(0x360)+_0x4329f9(0x686)+'ДЗОРА\x20·\x20'+'СИТИ-17\x20'+_0x4329f9(0x367)+_0x4329f9(0x563)+_0x4329f9(0x648)+'РОНЫ</di'+_0x4329f9(0x254)+_0x4329f9(0x6a7)+_0x4329f9(0x5a3)+_0x4329f9(0x684)+'-verdict'+'\x22>'+_0x460ef1[_0x4329f9(0x6b0)]+(_0x4329f9(0x350)+_0x4329f9(0x5a3)+'style=\x22t'+'ext-alig'+_0x4329f9(0x4ed)+_0x4329f9(0x3ba)+_0x4329f9(0x4bd)+_0x4329f9(0x28c)+'ичина:\x20<'+'b>')+_0x20f26e+(_0x4329f9(0x2ff)+_0x4329f9(0x319)+_0x4329f9(0x6b8)+'\x20\x20\x20\x20\x20\x20<t'+_0x4329f9(0x5c1)+'я\x20сотруд'+'ника</td'+'><td>')+identity['name']+('</td></t'+'r>\x0a\x20\x20\x20\x20\x20'+_0x4329f9(0x106)+_0x4329f9(0x2b9)+_0x4329f9(0x44d)+_0x4329f9(0x279))+identity['cid']+('</td></t'+_0x4329f9(0x53c)+_0x4329f9(0x106)+_0x4329f9(0x3b1)+'икатор</'+_0x4329f9(0x6f8))+identity['ident']+(_0x4329f9(0x695)+_0x4329f9(0x53c)+'\x20<tr><td'+_0x4329f9(0x173)+'d><td>')+_0x2f032c['rank']+(_0x4329f9(0x695)+_0x4329f9(0x53c)+_0x4329f9(0x106)+_0x4329f9(0x426)+_0x4329f9(0x66c)+'тов</td>'+_0x4329f9(0x680))+_0x2f032c[_0x4329f9(0x5b8)]+_0x4329f9(0xd9)+_0x2f032c[_0x4329f9(0x1f8)]+(_0x4329f9(0x695)+_0x4329f9(0x53c)+_0x4329f9(0x106)+_0x4329f9(0x5e4)+_0x4329f9(0x6ae))+_0x2f032c[_0x4329f9(0x331)]+('\x20(лимит:'+'\x20')+_0x2f032c[_0x4329f9(0x47a)]+(_0x4329f9(0x4dc)+_0x4329f9(0x218)+'\x20\x20<tr><t'+_0x4329f9(0x4a3)+_0x4329f9(0x592)+_0x4329f9(0x5ec))+_0x2f032c[_0x4329f9(0x36f)+'ed']+(_0x4329f9(0x695)+'r>\x0a\x20\x20\x20\x20\x20'+_0x4329f9(0x106)+_0x4329f9(0x461)+_0x4329f9(0x41e)+_0x4329f9(0x2da)+'td>')+_0x180a2c[_0x4329f9(0x202)](fmt,_0x2f032c[_0x4329f9(0x502)])+(_0x4329f9(0x695)+_0x4329f9(0x53c)+_0x4329f9(0x106)+_0x4329f9(0x20c)+'ть</td><'+_0x4329f9(0x279))+(_0x2f032c['cheated']?_0x180a2c[_0x4329f9(0x450)](_0x180a2c[_0x4329f9(0x65d)],_0x2f032c[_0x4329f9(0x40d)+_0x4329f9(0x369)])+')':_0x180a2c[_0x4329f9(0x266)])+('</td></t'+_0x4329f9(0x53c)+_0x4329f9(0x106)+'>Дата\x20и\x20'+_0x4329f9(0x4fb)+_0x4329f9(0x3e2))+_0x2f032c[_0x4329f9(0x1f1)]+('</td></t'+'r>\x0a\x20\x20\x20\x20\x20'+_0x4329f9(0x106)+_0x4329f9(0x24b)+_0x4329f9(0x40c)+_0x4329f9(0x1f6)+_0x4329f9(0x352)+_0x4329f9(0x53a)+_0x4329f9(0x208)+_0x4329f9(0x3c7)+'r><td>Но'+_0x4329f9(0x114)+_0x4329f9(0x1a0)+_0x4329f9(0x64d)+_0x4329f9(0x4ef)+_0x4329f9(0x6bd)+_0x4329f9(0x1ad)+'pacing:.'+_0x4329f9(0x228)+_0x4329f9(0xd7)+_0x4329f9(0x252)+';\x22>')+_0x180a2c[_0x4329f9(0x2c2)](approvalToken,'—')+('</td></t'+_0x4329f9(0x26d)+'/table>\x0a'+_0x4329f9(0x5e9)+_0x4329f9(0x56a)+_0x4329f9(0x61f)+_0x4329f9(0x55d)+_0x4329f9(0xd3)+_0x4329f9(0x4d5)+_0x4329f9(0xf4)+'\x20\x20<li>На'+_0x4329f9(0xff)+'билет\x20да'+_0x4329f9(0x50e)+_0x4329f9(0x421)+'сов</b>\x20'+_0x4329f9(0x662)+_0x4329f9(0x6ce)+'а\x20/\x20ложь'+'».</li>\x0a'+'\x20\x20\x20\x20\x20\x20<l'+_0x4329f9(0x668)+_0x4329f9(0x6b7)+'е\x20с\x20прав'+_0x4329f9(0x61e)+_0x4329f9(0x50e)+_0x4329f9(0x6de)+_0x4329f9(0x23c)+_0x4329f9(0x172)+_0x4329f9(0x543)+_0x4329f9(0x6df)+_0x4329f9(0xd1)+_0x4329f9(0x3b2)+_0x4329f9(0x311)+_0x4329f9(0x191)+_0x4329f9(0x1f9)+'5\x20мин,\x20C'+_0x4329f9(0x3bf)+_0x4329f9(0x277)+_0x4329f9(0x4fc)+_0x4329f9(0x64b)+'имое\x20кол'+_0x4329f9(0x109)+_0x4329f9(0x401)+_0x4329f9(0x573)+':\x0a\x20\x20\x20\x20\x20\x20'+_0x4329f9(0x5d2)+_0x4329f9(0x52f)+'\x202,\x20SU/O'+_0x4329f9(0x52b)+_0x4329f9(0x312)+'\x20CMD\x20—\x200'+'.</li>\x0a\x20'+'\x20\x20\x20\x20\x20<li'+_0x4329f9(0x4d9)+_0x4329f9(0x5db)+_0x4329f9(0x4f9)+_0x4329f9(0x6ed)+'полноэкр'+'анного\x20р'+_0x4329f9(0x5e8)+'ереключе'+'ние\x20вкла'+_0x4329f9(0x113)+_0x4329f9(0x57e)+_0x4329f9(0x5ff)+_0x4329f9(0x27f)+'и\x20открыт'+_0x4329f9(0x545)+_0x4329f9(0x2aa)+_0x4329f9(0x2d1)+_0x4329f9(0x425)+'уют</b>\x20'+_0x4329f9(0x3c0)+_0x4329f9(0x505)+_0x4329f9(0x4fc)+_0x4329f9(0x186)+_0x4329f9(0x1f3)+_0x4329f9(0x5bd)+'ошибок\x20и'+'ли\x20наруш'+_0x4329f9(0x699)+_0x4329f9(0x390)+_0x4329f9(0x28d)+_0x4329f9(0x1d9)+_0x4329f9(0x42b)+_0x4329f9(0x429)+'/b>;\x0a\x20\x20\x20'+_0x4329f9(0x4aa)+_0x4329f9(0x491)+_0x4329f9(0x184)+_0x4329f9(0x168)+'-103\x20(ам'+_0x4329f9(0x5fd)+_0x4329f9(0xf8)+'нию\x20удал'+_0x4329f9(0x3e8)+_0x4329f9(0x322)+'>\x0a\x20\x20\x20\x20</'+'ul>\x0a\x0a\x20\x20\x20'+_0x4329f9(0x631)+_0x4329f9(0x1ed)+_0x4329f9(0x643)+_0x4329f9(0x459)+_0x4329f9(0x4a2)+_0x4329f9(0x65f)+'емого</d'+_0x4329f9(0x386)+'\x20\x20<div>П'+_0x4329f9(0xf5)+_0x4329f9(0x3ac)+'его\x20(CMD'+_0x4329f9(0x1b9)+')</div>\x0a'+_0x4329f9(0x206)+'v>\x0a\x20\x20\x20\x20<'+'div\x20clas'+_0x4329f9(0x5cc)+_0x4329f9(0x1a8)+_0x4329f9(0x150)+_0x4329f9(0x27d)+_0x4329f9(0x362)+'чески\x20си'+'стемой\x20а'+'ттестаци'+(_0x4329f9(0x1f0)+_0x4329f9(0x214)+_0x4329f9(0x5aa)+'7.</div>'));}function typeText(_0x50b558,_0x528714){const _0x59cd68=_0xd9b6d6,_0x159232={'esMqx':function(_0x1c5718,_0x4611f5){return _0x1c5718>=_0x4611f5;},'fXMkJ':function(_0x537991,_0x45b6d4){return _0x537991(_0x45b6d4);},'KRCny':_0x59cd68(0x396)};if(!_0x50b558)return;let _0x2afcbf=0x2240+-0x259f+0x35f;_0x50b558[_0x59cd68(0x557)+_0x59cd68(0x21a)]='';const _0x2d7b0d=setInterval(()=>{const _0x2ac98d=_0x59cd68;_0x50b558[_0x2ac98d(0x557)+_0x2ac98d(0x21a)]=_0x528714[_0x2ac98d(0x6bb)](-0xb*0x1b0+0x1b38+0x2*-0x454,++_0x2afcbf),_0x159232[_0x2ac98d(0x6ad)](_0x2afcbf,_0x528714[_0x2ac98d(0x1bf)])&&(_0x159232['fXMkJ'](clearInterval,_0x2d7b0d),_0x50b558[_0x2ac98d(0x204)][_0x2ac98d(0x62c)+_0x2ac98d(0x5fa)]=_0x159232['KRCny']);},0x209*-0x5+-0x20f7*-0x1+-0x169d);}function flagCheat(_0x4e63ec){const _0x36eb51=_0xd9b6d6,_0x2a7ed4={'eYOpw':_0x36eb51(0x12d)+'0','zIEof':function(_0x23e9e4,_0x41d709){return _0x23e9e4||_0x41d709;},'TAcfR':function(_0x219fbf,_0x3ac6c5){return _0x219fbf(_0x3ac6c5);}},_0xcdbe6a=_0x2a7ed4[_0x36eb51(0x365)][_0x36eb51(0x285)]('|');let _0x54f152=-0x2210+0x84b+0x19c5;while(!![]){switch(_0xcdbe6a[_0x54f152++]){case'0':finishTest(_0x36eb51(0x1d3));continue;case'1':cheatReason=_0x4e63ec;continue;case'2':cheated=!![];continue;case'3':if(_0x2a7ed4[_0x36eb51(0x1cd)](!testActive,cheated))return;continue;case'4':_0x2a7ed4[_0x36eb51(0x42a)](setStatus,!![]);continue;}break;}}document[_0xd9b6d6(0x2ac)+_0xd9b6d6(0x5a7)](_0xd9b6d6(0x464)+_0xd9b6d6(0x6e6),()=>{const _0x3009e7=_0xd9b6d6,_0x482096={'eocYG':function(_0x18008b,_0x54f1ee){return _0x18008b(_0x54f1ee);},'dgMkK':_0x3009e7(0x10b)+_0x3009e7(0x22b)+_0x3009e7(0x5a6)+_0x3009e7(0x270)};if(testActive&&!document[_0x3009e7(0x464)+'enElemen'+'t'])_0x482096[_0x3009e7(0x2cc)](flagCheat,_0x482096[_0x3009e7(0x1c2)]);}),document['addEvent'+_0xd9b6d6(0x5a7)](_0xd9b6d6(0x24d)+_0xd9b6d6(0x457),()=>{const _0x4a920d=_0xd9b6d6,_0x41f0b4={'pvEmf':function(_0x4c2ec1,_0x4fafe8){return _0x4c2ec1(_0x4fafe8);},'jZPzz':_0x4a920d(0x16c)+_0x4a920d(0x1c8)+'адки\x20/\x20с'+'ворачива'+_0x4a920d(0x2f3)};if(testActive&&document[_0x4a920d(0x10e)])_0x41f0b4[_0x4a920d(0x5dd)](flagCheat,_0x41f0b4[_0x4a920d(0x28a)]);}),window[_0xd9b6d6(0x2ac)+_0xd9b6d6(0x5a7)](_0xd9b6d6(0x2bc),()=>{const _0x144963=_0xd9b6d6,_0x2305f1={};_0x2305f1[_0x144963(0x548)]=_0x144963(0x16c)+'ение\x20на\x20'+'другое\x20о'+'кно';const _0xd96cac=_0x2305f1;if(testActive)flagCheat(_0xd96cac[_0x144963(0x548)]);}),document[_0xd9b6d6(0x2ac)+'Listener'](_0xd9b6d6(0x498)+'enu',_0x2817d8=>{const _0x4f5135=_0xd9b6d6;testActive&&(_0x2817d8[_0x4f5135(0x481)+_0x4f5135(0x304)](),flagCheat('попытка\x20'+_0x4f5135(0x3ca)+_0x4f5135(0x617)+_0x4f5135(0x6e2)));}),document[_0xd9b6d6(0x2ac)+'Listener'](_0xd9b6d6(0x3ae),_0x2977c7=>{const _0x54a015=_0xd9b6d6,_0x268a35={};_0x268a35['zXjPW']=_0x54a015(0x345)+_0x54a015(0x47b)+_0x54a015(0x171);const _0x3373ec=_0x268a35;testActive&&(_0x2977c7[_0x54a015(0x481)+_0x54a015(0x304)](),flagCheat(_0x3373ec[_0x54a015(0x636)]));}),document[_0xd9b6d6(0x2ac)+_0xd9b6d6(0x5a7)]('keydown',_0x3eea66=>{const _0x4d410d=_0xd9b6d6,_0x170bc4={};_0x170bc4[_0x4d410d(0x414)]=function(_0x1c117c,_0x394bb2){return _0x1c117c-_0x394bb2;},_0x170bc4[_0x4d410d(0x670)]=function(_0x427edf,_0x45e295){return _0x427edf>_0x45e295;},_0x170bc4[_0x4d410d(0x67d)]=function(_0x56a98c,_0x4625ba){return _0x56a98c+_0x4625ba;},_0x170bc4[_0x4d410d(0x3a4)]=function(_0x77a8f9,_0x3e5161){return _0x77a8f9===_0x3e5161;},_0x170bc4['gwxsv']=_0x4d410d(0x2c1),_0x170bc4[_0x4d410d(0x606)]=function(_0x4727b6,_0x45508e){return _0x4727b6===_0x45508e;},_0x170bc4['URlvG']=function(_0x232f7b,_0x252d8b){return _0x232f7b===_0x252d8b;},_0x170bc4[_0x4d410d(0x60a)]=_0x4d410d(0x3de),_0x170bc4[_0x4d410d(0x1bd)]=_0x4d410d(0x177),_0x170bc4[_0x4d410d(0x10a)]='использо'+_0x4d410d(0x126)+_0x4d410d(0x3eb)+_0x4d410d(0x1a5)+'ации\x20кла'+_0x4d410d(0x181);const _0x489807=_0x170bc4;if(!testActive)return;const _0xfcbddf=_0x3eea66['key'][_0x4d410d(0x675)+_0x4d410d(0x3e0)]();if(_0x489807[_0x4d410d(0x3a4)](_0x3eea66[_0x4d410d(0x384)],_0x489807[_0x4d410d(0x398)])||_0x3eea66[_0x4d410d(0x4af)]&&_0x3eea66[_0x4d410d(0x1d0)]&&(_0x489807[_0x4d410d(0x606)](_0xfcbddf,'i')||_0x489807[_0x4d410d(0x222)](_0xfcbddf,'j')||_0xfcbddf==='c')||_0x3eea66[_0x4d410d(0x4af)]&&['c','x','s','p','u','f'][_0x4d410d(0x2cf)](_0xfcbddf)){if(_0x489807[_0x4d410d(0x60a)]!==_0x489807[_0x4d410d(0x1bd)])_0x3eea66[_0x4d410d(0x481)+_0x4d410d(0x304)](),flagCheat(_0x489807[_0x4d410d(0x10a)]);else{for(let _0x1ada69=BvnAMs[_0x4d410d(0x414)](_0x1ed8f2[_0x4d410d(0x1bf)],0x16ec+0xb4*-0x21+-0x49*-0x1);BvnAMs[_0x4d410d(0x670)](_0x1ada69,-0x3*0x7ed+-0xaea+-0x6b*-0x53);_0x1ada69--){const _0x56ec1d=_0x23c85e['floor'](_0x501938[_0x4d410d(0x1b2)]()*BvnAMs['EEics'](_0x1ada69,-0x21cc+-0x1*0x24af+0x467c));[_0x4ab4ee[_0x1ada69],_0x3e0688[_0x56ec1d]]=[_0x436d73[_0x56ec1d],_0x524b65[_0x1ada69]];}return _0x3abc09;}}}),function runLoader(){const _0x1ec7f4=_0xd9b6d6,_0x2500b7={'dqAby':function(_0x59ec1c,_0x557341){return _0x59ec1c===_0x557341;},'zCkBv':_0x1ec7f4(0x1d5),'dFYKe':function(_0x22d0b9,_0x50ac02){return _0x22d0b9%_0x50ac02;},'aGQcz':function(_0x1f31d3,_0x38a837){return _0x1f31d3+_0x38a837;},'jYKSI':_0x1ec7f4(0x5f2),'WyNNL':_0x1ec7f4(0xdf)+'0','PJCLU':_0x1ec7f4(0x47c)+_0x1ec7f4(0x329),'ZxjeE':function(_0x471be5,_0x4b493e){return _0x471be5(_0x4b493e);},'GeVhf':_0x1ec7f4(0x2ef),'oCZYM':function(_0x33f807,_0x344051){return _0x33f807!==_0x344051;},'KVjuf':_0x1ec7f4(0x152),'dWPwj':function(_0x7d37c3,_0x348102){return _0x7d37c3/_0x348102;},'IjCZU':function(_0x481ee6,_0x552558){return _0x481ee6-_0x552558;},'RcHnN':function(_0x40f288,_0x2ce2a1){return _0x40f288>=_0x2ce2a1;},'HXMHE':_0x1ec7f4(0x661),'RRyAR':_0x1ec7f4(0x238)+_0x1ec7f4(0x67c)+'et=utf-8','oAJWX':_0x1ec7f4(0x1e9)+'3','rQAdM':'screen','jspaP':'hidden','oWhDR':_0x1ec7f4(0x188),'HAXjf':_0x1ec7f4(0x531),'gXpJS':'100%','IUjOs':_0x1ec7f4(0x2c7)+'ll','cDMtX':function(_0x54c525,_0x3aa329){return _0x54c525*_0x3aa329;},'lNWxn':function(_0x35e702,_0x36dc67,_0x2c0132){return _0x35e702(_0x36dc67,_0x2c0132);},'tQvUd':function(_0x4669fb,_0x11fc1,_0x17a48e){return _0x4669fb(_0x11fc1,_0x17a48e);}},_0xefe0d6=document[_0x1ec7f4(0x422)+_0x1ec7f4(0x415)](_0x2500b7['IUjOs']),_0x4ed3ef=document['getEleme'+'ntById'](_0x1ec7f4(0x37f)+_0x1ec7f4(0x4b4)),_0x292adc=_0x2500b7[_0x1ec7f4(0x1ec)](-0x1*0x12bb+-0x175d+-0xc7a*-0x4,_0x2500b7['cDMtX'](Math['random'](),-0xf1c+0x1*-0x23c3+0x1*0x3aaf)),_0x4b1ee8=Date[_0x1ec7f4(0x336)]();let _0x42a027=0x30*0xc1+0x25e6+-0x4a16;const _0x45274a=setInterval(()=>{const _0x292a02=_0x1ec7f4,_0xa89ff7={};_0xa89ff7[_0x292a02(0x687)]=_0x292a02(0x3f7);const _0x582334=_0xa89ff7;if(_0x2500b7['dqAby'](_0x292a02(0x1d5),_0x2500b7[_0x292a02(0x1dd)]))_0x42a027=_0x2500b7['dFYKe'](_0x2500b7[_0x292a02(0x1ec)](_0x42a027,-0x19e1*-0x1+-0x2352+0x972),0x17b2+0x208f+-0x383d),_0x4ed3ef['textCont'+_0x292a02(0x21a)]=_0x2500b7[_0x292a02(0x1ec)](_0x2500b7[_0x292a02(0x4dd)],'.'[_0x292a02(0x694)](_0x42a027));else return INEPkl[_0x292a02(0x687)];},-0xf*-0x12+0x1008+-0xfb8),_0x167a74=_0x2500b7[_0x1ec7f4(0x466)](setInterval,()=>{const _0x520a95=_0x1ec7f4;if(_0x2500b7[_0x520a95(0x289)](_0x2500b7[_0x520a95(0x53b)],_0x2500b7[_0x520a95(0x53b)])){const _0x5f4605=_0x2500b7[_0x520a95(0x4fa)][_0x520a95(0x285)]('|');let _0x261dba=0x15b+0x1*0x1f2b+-0x2086;while(!![]){switch(_0x5f4605[_0x261dba++]){case'0':_0xab5108(TdeDJA[_0x520a95(0x21c)],_0x520a95(0x124)+'ait',_0x585efb);continue;case'1':TdeDJA[_0x520a95(0x30e)](_0x52e4f1,{'type':'request','token':_0x2c26d0,'cid':_0x26f937['cid'],'name':_0x18e742[_0x520a95(0x197)],'ident':_0x2a8ec4[_0x520a95(0x146)],'rank':_0x41f2b7[_0x520a95(0x4b6)],'time':new _0x11c7a4()[_0x520a95(0x38d)+'String'](_0x520a95(0x623))});continue;case'2':_0x4d35d9=(_0x34fd27[_0x520a95(0x336)]()[_0x520a95(0x3ef)](0x19ba+0x5f*0x5+0x1b71*-0x1)+_0x14f0ad['random']()[_0x520a95(0x3ef)](0x6dc*-0x5+-0x5*-0x797+-0x383)['slice'](0x17b*0x16+-0xd*0x15c+-0xee4,0x1*0x7fb+0xb*0x301+-0x28fe))[_0x520a95(0x495)+'ase']();continue;case'3':_0x4e4d59['getEleme'+_0x520a95(0x415)](TdeDJA['GeVhf'])[_0x520a95(0x557)+_0x520a95(0x21a)]=_0x159af9[_0x520a95(0x577)];continue;case'4':_0x505da2[_0x520a95(0x422)+'ntById'](_0x520a95(0x2ab))[_0x520a95(0x557)+_0x520a95(0x21a)]=_0x2b42c9['name'];continue;}break;}}else{const _0x2569b9=Math[_0x520a95(0x108)](0x11*0x137+0x3f*0x5d+-0x2b26,_0x2500b7[_0x520a95(0x575)](_0x2500b7['IjCZU'](Date[_0x520a95(0x336)](),_0x4b1ee8),_0x292adc)*(-0xc*-0x2aa+0x389+-0x231d));_0xefe0d6[_0x520a95(0x204)][_0x520a95(0x5b9)]=_0x2569b9[_0x520a95(0x1eb)](-0xca8+-0x1c00*0x1+-0x4*-0xa2a)+'%';if(_0x2500b7['RcHnN'](_0x2569b9,-0xb*0x32b+-0x229b+0x45d8))clearInterval(_0x167a74);}},0x16a6+0x1234+0x1*-0x289e);_0x2500b7[_0x1ec7f4(0x5ba)](setTimeout,()=>{const _0x3ad887=_0x1ec7f4;clearInterval(_0x45274a),_0x2500b7['ZxjeE'](clearInterval,_0x167a74),_0xefe0d6[_0x3ad887(0x204)][_0x3ad887(0x5b9)]=_0x2500b7[_0x3ad887(0x1f5)],_0x4ed3ef[_0x3ad887(0x557)+_0x3ad887(0x21a)]='ДОСТУП\x20Р'+_0x3ad887(0x45d),_0x4ed3ef[_0x3ad887(0x204)][_0x3ad887(0x357)]='var(--ok'+')';try{const _0x46b79e=new(window[(_0x3ad887(0x163))+(_0x3ad887(0x391))]||window['webkitAu'+(_0x3ad887(0x213))+'xt'])();}catch(_0x273b53){}setTimeout(()=>{const _0x3449ce=_0x3ad887,_0xc748dc={'peiOv':function(_0x5843af,_0x538ca5,_0x56cabc){return _0x5843af(_0x538ca5,_0x56cabc);},'KZJbT':_0x2500b7['HXMHE'],'AmbSV':_0x2500b7[_0x3449ce(0x57b)],'PyUqs':_0x2500b7[_0x3449ce(0x5f3)],'mmaIh':_0x2500b7[_0x3449ce(0x21c)],'YlYvc':_0x2500b7[_0x3449ce(0x34b)],'dXUtd':_0x2500b7['jspaP'],'mhUzZ':'none'};if(_0x2500b7[_0x3449ce(0x289)](_0x3449ce(0x188),_0x2500b7[_0x3449ce(0x14e)]))return Hugtui['peiOv'](_0x4fe7d0,_0x491c77[_0x3449ce(0x6ca)],{'method':'POST','mode':Hugtui['KZJbT'],'headers':{'Content-Type':Hugtui[_0x3449ce(0x3e3)]},'body':_0x461a47[_0x3449ce(0x2d3)+'y'](_0x53fcfc)})[_0x3449ce(0x6db)](()=>{});else{const _0x472dd8=document[_0x3449ce(0x422)+_0x3449ce(0x415)](_0x3449ce(0x326));_0x472dd8['classLis'+'t']['add'](_0x2500b7[_0x3449ce(0xed)]),setTimeout(()=>{const _0x3a0179=_0x3449ce,_0x132528=_0xc748dc[_0x3a0179(0x6b5)][_0x3a0179(0x285)]('|');let _0x45c866=0x1*0x18eb+0x1244*-0x1+-0x6a7;while(!![]){switch(_0x132528[_0x45c866++]){case'0':document[_0x3a0179(0x422)+_0x3a0179(0x415)](_0xc748dc[_0x3a0179(0x6f3)])[_0x3a0179(0xfc)+'t'][_0x3a0179(0x34d)](_0xc748dc[_0x3a0179(0xf0)]);continue;case'1':document['getEleme'+_0x3a0179(0x415)](_0xc748dc[_0x3a0179(0x6f3)])[_0x3a0179(0xfc)+'t']['remove'](_0xc748dc[_0x3a0179(0x440)]);continue;case'2':_0x472dd8[_0x3a0179(0x204)][_0x3a0179(0xcd)]=_0xc748dc[_0x3a0179(0x259)];continue;case'3':document[_0x3a0179(0x422)+_0x3a0179(0x415)](_0x3a0179(0x47c)+_0x3a0179(0x329))[_0x3a0179(0xfc)+'t']['add'](_0xc748dc[_0x3a0179(0xf0)]);continue;case'4':void document['getEleme'+'ntById'](_0x3a0179(0x47c)+'uth')[_0x3a0179(0x147)+'dth'];continue;}break;}},-0x680+-0x1*0x843+-0x1*-0x111b);}},0x4b1+0x1*-0x1651+-0x2cc*-0x7);},_0x292adc);}();</script>
 </body>
 </html>
