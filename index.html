@@ -220,14 +220,14 @@
 
     <div class="field" id="f-name">
       <label>Имя и фамилия (латиницей)</label>
-      <input id="in-name" placeholder="Напр. John Freeman" autocomplete="off">
+      <input id="in-name" placeholder="Напр. John Carter" autocomplete="off">
       <div class="err">Введите имя и фамилию на английском (например John Freeman).</div>
-      <div class="err" id="err-banned">Использование имён членов антицивильного Сопротивления запрещено. Укажите своё имя.</div>
+      <div class="err" id="err-banned">Это имя запрещено.</div>
     </div>
 
     <div class="field" id="f-ident">
       <label>Полный идентификатор</label>
-      <input id="in-ident" placeholder="Напр. CCA.C17.UNION.04321" autocomplete="off">
+      <input id="in-ident" placeholder="Напр. C2.MPF.PCU.02" autocomplete="off">
       <div class="err">Введите ваш полный идентификатор.</div>
     </div>
 
@@ -610,23 +610,23 @@ function sendResult(){
 
 // ===== Идентификация =====
 let identity = {cid:'', name:'', ident:'', rank:''};
-// Запрещённые имена — члены антицивильного Сопротивления (Half-Life 2)
+// Запрещённые ПОЛНЫЕ имена — члены антицивильного Сопротивления (Half-Life 2).
+// Блокируется только точное совпадение всего имени, не отдельных слов.
 const BANNED_NAMES = [
-  'gordon','freeman','gordon freeman',
-  'alyx','vance','alyx vance','eli','eli vance',
-  'barney','calhoun','barney calhoun',
-  'isaac','kleiner','isaac kleiner',
-  'judith','mossman','judith mossman',
-  'wallace','breen','wallace breen',
-  'arne','magnusson','dog','lamarr',
-  'odessa','cubbage','laszlo','griggs','sheckley',
-  'father','grigori','grigori','uriah'
+  'gordon freeman',
+  'alyx vance',
+  'eli vance',
+  'barney calhoun',
+  'isaac kleiner',
+  'judith mossman',
+  'wallace breen',
+  'arne magnusson',
+  'odessa cubbage',
+  'father grigori'
 ];
 function isBannedName(name){
   const n = name.toLowerCase().trim().replace(/\s+/g,' ');
-  if(BANNED_NAMES.includes(n)) return true;
-  const parts = n.split(' ');
-  return parts.some(p=>BANNED_NAMES.includes(p));
+  return BANNED_NAMES.includes(n);
 }
 function submitAuth(){
   const cidEl=document.getElementById('in-cid'), nameEl=document.getElementById('in-name');
