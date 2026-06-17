@@ -153,6 +153,32 @@
   #confirmBox h3{margin:0 0 8px;color:var(--combine);font-size:19px;}
   #confirmBox .crow{display:flex;gap:12px;justify-content:center;margin-top:20px;}
   #confirmBox button{flex:1;}
+
+  /* ===== Печатный бланк (виден только при печати) ===== */
+  #printArea{display:none;}
+  @media print{
+    /* скрыть весь экранный интерфейс */
+    body{padding:0;background:#fff;color:#000;}
+    #bgfx,#scan,#watermark,#loader,#confirmOverlay,
+    #screen-auth,#screen-intro,#screen-test,#screen-cert,
+    .topbar,.bottombar{display:none!important;}
+    #printArea{display:block!important;color:#000;font-size:12pt;line-height:1.4;}
+    #printArea .p-head{text-align:center;border-bottom:2px solid #000;padding-bottom:10px;margin-bottom:14px;}
+    #printArea .p-head img{width:70px;height:70px;}
+    #printArea h1{font-size:18pt;margin:6px 0 2px;}
+    #printArea .p-sub{font-size:10pt;letter-spacing:1px;color:#444;}
+    #printArea .p-verdict{font-size:16pt;font-weight:800;text-align:center;margin:14px 0;
+                          border:2px solid #000;padding:8px;}
+    #printArea table{width:100%;border-collapse:collapse;margin:10px 0;font-size:11pt;}
+    #printArea td{border:1px solid #000;padding:6px 9px;}
+    #printArea td:first-child{width:45%;background:#f0f0f0;font-weight:600;}
+    #printArea h2{font-size:13pt;border-bottom:1px solid #000;margin:18px 0 8px;padding-bottom:3px;}
+    #printArea ul{margin:6px 0 6px 18px;padding:0;}
+    #printArea li{margin:4px 0;}
+    #printArea .p-sign{margin-top:34px;display:flex;justify-content:space-between;font-size:11pt;}
+    #printArea .p-sign div{border-top:1px solid #000;padding-top:5px;width:45%;text-align:center;}
+    #printArea .p-foot{margin-top:18px;font-size:9pt;color:#444;text-align:center;}
+  }
 </style>
 </head>
 <body>
@@ -279,8 +305,13 @@
 <!-- ===== ЭКРАН 3: СЕРТИФИКАТ / ИТОГ ===== -->
 <div class="wrap hidden screen" id="screen-cert">
   <div class="cert" id="certBody"></div>
-  <div style="height:40px;"></div>
+  <div class="row" style="justify-content:center;margin:18px 0 40px;">
+    <button class="primary" onclick="window.print()">🖨 Печать итога</button>
+  </div>
 </div>
+
+<!-- ===== ПЕЧАТНЫЙ БЛАНК (только при печати) ===== -->
+<div id="printArea"></div>
 
 <!-- ===== МОДАЛКА ПОДТВЕРЖДЕНИЯ ===== -->
 <div id="confirmOverlay" class="hidden">
@@ -623,10 +654,56 @@ function showCert(){
     </table>
     <div style="color:#8b949e;font-size:12px;margin-top:14px;">Эти данные будут внесены в сертификат.</div>`;
 
+  buildPrintArea(r, v, reason);
+
   switchScreen('screen-test','screen-cert', ()=>{
     typeText(document.getElementById('typedTitle'), '📜 ИТОГ ПРОВЕРКИ НА 10-103');
     setTimeout(()=> r.pass ? sfx.ok() : sfx.bad(), 400);
   });
+}
+
+// Формирование печатного бланка: результат + регламент
+function buildPrintArea(r, v, reason){
+  document.getElementById('printArea').innerHTML = `
+    <div class="p-head">
+      <img src="Combine_main_symbol (1).png" alt="">
+      <h1>ИТОГ ПРОВЕРКИ НА 10-103</h1>
+      <div class="p-sub">НЕКСУС НАДЗОРА · СИТИ-17 · СЛУЖБА ГРАЖДАНСКОЙ ОБОРОНЫ</div>
+    </div>
+
+    <div class="p-verdict">${v.txt}</div>
+    <div style="text-align:center;margin-bottom:10px;">Причина: <b>${reason}</b></div>
+
+    <table>
+      <tr><td>Имя сотрудника</td><td>${identity.name}</td></tr>
+      <tr><td>CID-карта</td><td>${identity.cid}</td></tr>
+      <tr><td>Ранг</td><td>${r.rank}</td></tr>
+      <tr><td>Правильных ответов</td><td>${r.correct} из ${r.total}</td></tr>
+      <tr><td>Ошибок</td><td>${r.wrong} (лимит: ${r.limit})</td></tr>
+      <tr><td>Без ответа</td><td>${r.unanswered}</td></tr>
+      <tr><td>Затрачено времени</td><td>${fmt(r.spent)}</td></tr>
+      <tr><td>Честность</td><td>${r.cheated ? 'нарушена ('+r.cheatReason+')' : 'соблюдена'}</td></tr>
+      <tr><td>Дата и время</td><td>${r.date}</td></tr>
+      <tr><td>Контроль</td><td>Нексус Надзора C-17</td></tr>
+    </table>
+
+    <h2>РЕГЛАМЕНТ ПРОВЕРКИ НА 10-103</h2>
+    <ul>
+      <li>На каждый билет даётся <b>10 вопросов</b> в формате «правда / ложь».</li>
+      <li>На ознакомление с правилами даётся <b>10 минут</b>, на прохождение теста — <b>10 минут</b>.</li>
+      <li>Допустимое количество ошибок по рангам:
+        RCT — 3, PCU — 2, SU/OBS/OFC/INSP — 1, CMD — 0.</li>
+      <li>Списывание запрещено: выход из полноэкранного режима, переключение вкладок/окон,
+        копирование или открытие меню фиксируются и <b>аннулируют</b> результат.</li>
+      <li>При превышении лимита ошибок или нарушении регламента тест считается <b>не пройденным</b>;
+        юнит может быть объявлен 10-103 (ампутация, по желанию удаление из БД).</li>
+    </ul>
+
+    <div class="p-sign">
+      <div>Подпись проверяемого</div>
+      <div>Подпись принимающего (CMD / J.CMD)</div>
+    </div>
+    <div class="p-foot">Документ сформирован автоматически системой аттестации Нексуса Надзора Сити-17.</div>`;
 }
 
 function typeText(el, text){
