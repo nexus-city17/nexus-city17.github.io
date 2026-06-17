@@ -143,6 +143,7 @@
   .loader-logo{width:120px;height:120px;animation:loaderPulse 1.6s ease-in-out infinite, spin 7s linear infinite;
                filter:drop-shadow(0 0 18px rgba(184,134,11,.7));}
   @keyframes loaderPulse{0%,100%{transform:scale(1);opacity:.85;}50%{transform:scale(1.08);opacity:1;}}
+  @keyframes waitpulse{0%{margin-left:0;width:30%;}50%{margin-left:70%;width:30%;}100%{margin-left:0;width:30%;}}
   .loader-title{color:var(--combine);letter-spacing:3px;font-size:14px;font-weight:700;}
   .loader-status{color:#8b949e;font-size:13px;letter-spacing:2px;min-width:160px;text-align:center;}
   .loader-bar{width:240px;height:5px;background:#1a2230;border-radius:4px;overflow:hidden;}
@@ -226,6 +227,35 @@
     <div class="row" style="justify-content:flex-end;">
       <button class="primary" onclick="submitAuth()">➡ Продолжить</button>
     </div>
+  </div>
+</div>
+
+<!-- ===== ЭКРАН 0.5: ОЖИДАНИЕ ПОДТВЕРЖДЕНИЯ ===== -->
+<div class="wrap screen hidden" id="screen-wait" style="max-width:520px;">
+  <div class="card" style="margin-top:8vh;text-align:center;">
+    <img src="Combine_main_symbol (1).png" class="idlogo" alt="">
+    <h1 style="text-align:center;font-size:20px;border:none;padding:0;">ЗАПРОС НА ДОСТУП</h1>
+    <div class="loader-bar" style="margin:18px auto;"><div class="loader-bar-fill" style="width:40%;animation:waitpulse 1.4s ease-in-out infinite;"></div></div>
+    <p id="waitMsg" style="color:#8b949e;font-size:14px;">
+      Данные переданы в <b>НЕКСУС НАДЗОРА СИТИ-17</b>.<br>
+      Ожидайте подтверждения оператора. Не закрывайте страницу.
+    </p>
+    <div class="nexus" style="margin-top:14px;text-align:left;">
+      <span class="dot"></span>
+      <span>CID: <b id="waitCid"></b> · Имя: <b id="waitName"></b></span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ЭКРАН 0.6: ОТКАЗ ===== -->
+<div class="wrap screen hidden" id="screen-deny" style="max-width:520px;">
+  <div class="card" style="margin-top:8vh;text-align:center;">
+    <img src="Combine_main_symbol (1).png" class="idlogo" alt="">
+    <div class="verdict fail" style="margin-top:14px;">⛔ В ДОСТУПЕ ОТКАЗАНО</div>
+    <p style="color:#8b949e;font-size:14px;margin-top:8px;">
+      Оператор <b>НЕКСУСА НАДЗОРА СИТИ-17</b> отклонил ваш запрос на прохождение аттестации.<br>
+      Обратитесь к вышестоящему сотруднику.
+    </p>
   </div>
 </div>
 
@@ -480,6 +510,82 @@ document.getElementById('agree').addEventListener('change', e=>{
   document.getElementById('startBtn').disabled = !e.target.checked || introTime;
 });
 
+// ===== Подтверждение доступа оператором (Google Apps Script) =====
+const APPROVAL = {
+  enabled: true,                  // ← включено
+  url: 'https://script.google.com/macros/s/AKfycbw7Zds-9chUshs41afD9sztEV0NU3W8hMPOe8U420KVYek1Gi_ice3107WYxt5oEoux/exec',
+  pollMs: 4000,                   // как часто проверять статус
+  timeoutMs: 5 * 60 * 1000        // сколько ждать решения (5 мин), потом отказ
+};
+let approvalToken = '';           // id текущей заявки
+let approvalPollId = null, approvalDeadline = 0;
+
+// Отправка данных в Apps Script (no-cors: ответ не читаем, только пишем)
+function approvalSend(payload){
+  return fetch(APPROVAL.url, {
+    method:'POST', mode:'no-cors',
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(payload)
+  }).catch(()=>{});
+}
+// Запрос статуса заявки (GET ?token=...): вернёт {status:'pending|ok|no'}
+async function approvalCheck(token){
+  try{
+    const r = await fetch(APPROVAL.url+'?token='+encodeURIComponent(token), {cache:'no-store'});
+    const j = await r.json();
+    return (j && j.status) ? j.status : 'pending';
+  }catch(e){ return 'pending'; }
+}
+
+function requestAccess(){
+  approvalToken = (Date.now().toString(36)+Math.random().toString(36).slice(2,8)).toUpperCase();
+  document.getElementById('waitCid').textContent = identity.cid;
+  document.getElementById('waitName').textContent = identity.name;
+  approvalSend({ type:'request', token:approvalToken, cid:identity.cid,
+                 name:identity.name, time:new Date().toLocaleString('ru-RU') });
+  switchScreen('screen-auth','screen-wait', startApprovalPoll);
+}
+function startApprovalPoll(){
+  approvalDeadline = Date.now() + APPROVAL.timeoutMs;
+  const tick = async ()=>{
+    if(Date.now() > approvalDeadline){
+      clearInterval(approvalPollId);
+      document.getElementById('waitMsg').innerHTML = 'Время ожидания истекло. Запрос не подтверждён.';
+      switchScreen('screen-wait','screen-deny');
+      return;
+    }
+    const st = await approvalCheck(approvalToken);
+    if(st==='ok'){
+      clearInterval(approvalPollId);
+      switchScreen('screen-wait','screen-intro', startIntroTimer);
+    }else if(st==='no'){
+      clearInterval(approvalPollId);
+      switchScreen('screen-wait','screen-deny');
+    }
+  };
+  approvalPollId = setInterval(tick, APPROVAL.pollMs);
+  tick();
+}
+
+// Автоотправка итога теста оператору
+function sendResult(){
+  if(!APPROVAL.enabled || !APPROVAL.url || !result) return;
+  const r = result;
+  const verdict = r.cheated ? 'НЕ СДАН — аннулирован (списывание)'
+               : r.timeout ? 'НЕ СДАН — время истекло'
+               : r.pass    ? 'СДАН'
+                           : 'НЕ СДАН — превышен лимит ошибок';
+  approvalSend({
+    type:'result', token:approvalToken,
+    cid:identity.cid, name:identity.name, rank:r.rank,
+    verdict, score:r.correct+'/'+r.total, wrong:r.wrong, limit:r.limit,
+    unanswered:r.unanswered, spent:fmt(r.spent),
+    cheated: r.cheated ? ('да ('+r.cheatReason+')') : 'нет',
+    timeout: r.timeout ? 'да' : 'нет',
+    date:r.date
+  });
+}
+
 // ===== Идентификация =====
 let identity = {cid:'', name:''};
 // Запрещённые имена — члены антицивильного Сопротивления (Half-Life 2)
@@ -516,7 +622,11 @@ function submitAuth(){
 
   identity.cid = cid;
   identity.name = name.replace(/\b\w/g, c=>c.toUpperCase());
-  switchScreen('screen-auth','screen-intro', startIntroTimer);
+  if(APPROVAL.enabled && APPROVAL.url){
+    requestAccess();                                  // ждём решения оператора
+  }else{
+    switchScreen('screen-auth','screen-intro', startIntroTimer);  // как раньше
+  }
 }
 
 // Таймер ознакомления с правилами (запускается после идентификации)
@@ -635,6 +745,8 @@ function finishTest(reason){
   result = { rank:o.value, total, correct, wrong, unanswered, limit, pass,
              cheated, cheatReason, timeout, spent,
              date:new Date().toLocaleString('ru-RU') };
+
+  sendResult();   // автоотправка итога оператору (если включено)
 
   // Любое завершение ведёт сразу на экран сертификата
   showCert();
