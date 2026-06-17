@@ -227,8 +227,8 @@
 
     <div class="field" id="f-ident">
       <label>Полный идентификатор</label>
-      <input id="in-ident" placeholder="Напр. C2.MPF.PCU.02" autocomplete="off">
-      <div class="err">Введите ваш полный идентификатор.</div>
+      <input id="in-ident" placeholder="Напр. C9.MPF.RCT" autocomplete="off">
+      <div class="err">Неверный формат. Пример: C9.MPF.RCT (сегменты из букв/цифр через точку).</div>
     </div>
 
     <div class="field" id="f-rank">
@@ -600,6 +600,7 @@ function sendResult(){
   approvalSend({
     type:'result', token:approvalToken,
     cid:identity.cid, name:identity.name, ident:identity.ident, rank:r.rank,
+    pass: r.pass ? '1' : '0',
     verdict, score:r.correct+'/'+r.total, wrong:r.wrong, limit:r.limit,
     unanswered:r.unanswered, spent:fmt(r.spent),
     cheated: r.cheated ? ('да ('+r.cheatReason+')') : 'нет',
@@ -635,12 +636,12 @@ function submitAuth(){
   const fIdent=document.getElementById('f-ident');
   const cid = cidEl.value.trim();
   const name = nameEl.value.trim().replace(/\s+/g,' ');
-  const ident = identEl.value.trim().replace(/\s+/g,' ');
+  const ident = identEl.value.trim().toUpperCase();
   let ok=true;
   // CID: только цифры, минимум 3
   if(!/^\d{3,9}$/.test(cid)){ fCid.classList.add('invalid'); ok=false; } else fCid.classList.remove('invalid');
-  // Идентификатор: не пустой, минимум 3 символа
-  if(ident.length < 3){ fIdent.classList.add('invalid'); ok=false; } else fIdent.classList.remove('invalid');
+  // Идентификатор: сегменты из букв/цифр через точку, напр. C9.MPF.RCT или C2.MPF.PCU.02
+  if(!/^[A-Z0-9]+(?:\.[A-Z0-9]+){2,4}$/.test(ident)){ fIdent.classList.add('invalid'); ok=false; } else fIdent.classList.remove('invalid');
   // Имя: латиница, минимум 2 слова
   fName.classList.remove('invalid','banned');
   if(!/^[A-Za-z]+(?:[ '-][A-Za-z]+)+$/.test(name)){ fName.classList.add('invalid'); ok=false; }
