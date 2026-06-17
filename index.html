@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест 10-103 (СГО)</title>
+<style>
+  :root{ --bg:#0a0e14; --panel:#13181f; --line:#2a3340; --txt:#c9d1d9; --acc:#58a6ff; --ok:#3fb950; --bad:#f85149; --warn:#d29922; --combine:#ff7b29; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;}
+  body{font-family:Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--txt);padding:20px;
+       -webkit-user-select:none;-moz-user-select:none;user-select:none;overflow-x:hidden;}
+
+  /* ===== Combine-фон: радиальное свечение + сканлайны + сетка ===== */
+  #bgfx{position:fixed;inset:0;z-index:-2;pointer-events:none;
+        background:
+          radial-gradient(circle at 50% -10%, rgba(255,123,41,.10), transparent 55%),
+          radial-gradient(circle at 50% 120%, rgba(88,166,255,.08), transparent 55%),
+          linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px) 0 0/100% 38px,
+          linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px) 0 0/38px 100%;}
+  #scan{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.4;
+        background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 2px, rgba(0,0,0,.25) 3px, rgba(0,0,0,0) 4px);
+        animation:scanmove 8s linear infinite;}
+  @keyframes scanmove{from{background-position-y:0}to{background-position-y:100px}}
+
+  /* ===== Combine logo ===== */
+  .combine-logo{display:inline-block;vertical-align:middle;object-fit:contain;filter:drop-shadow(0 0 6px rgba(184,134,11,.55));}
+  #watermark{position:fixed;right:24px;bottom:80px;z-index:-1;opacity:.06;pointer-events:none;}
+  #watermark img{width:300px;height:300px;animation:spin 60s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ===== Переходы между экранами ===== */
+  .screen{animation:screenIn .55s cubic-bezier(.2,.8,.2,1) both;}
+  .screen.out{animation:screenOut .35s ease both;}
+  @keyframes screenIn{from{opacity:0;transform:translateY(24px) scale(.985);filter:blur(6px);}
+                      to{opacity:1;transform:none;filter:none;}}
+  @keyframes screenOut{from{opacity:1;transform:none;filter:none;}
+                       to{opacity:0;transform:translateY(-18px) scale(.985);filter:blur(6px);}}
+  .q{animation:qIn .4s ease both;}
+  @keyframes qIn{from{opacity:0;transform:translateX(-12px);}to{opacity:1;transform:none;}}
+  .wrap{max-width:840px;margin:0 auto;}
+  h1{font-size:24px;color:var(--acc);border-bottom:1px solid var(--line);padding-bottom:12px;}
+  h2{font-size:17px;color:var(--warn);margin:22px 0 8px;}
+  select,button{background:#21262d;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:9px 14px;font-size:14px;cursor:pointer;}
+  button.primary{background:var(--acc);color:#0d1117;font-weight:700;border:none;padding:12px 22px;font-size:15px;}
+  button.primary:hover{opacity:.9;}
+  button.primary:disabled{opacity:.4;cursor:not-allowed;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px;}
+  .rules li{margin:7px 0;line-height:1.45;}
+  .rules .danger{color:var(--bad);font-weight:600;}
+  label.agree{display:flex;gap:10px;align-items:flex-start;margin-top:16px;cursor:pointer;font-size:14px;line-height:1.4;}
+  label.agree input{margin-top:3px;width:18px;height:18px;}
+  .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:18px;}
+  .meta{font-size:13px;color:#8b949e;margin-left:auto;text-align:right;line-height:1.5;}
+  .q{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+  .q .num{color:var(--acc);font-weight:700;margin-right:6px;}
+  .q .ans{display:flex;gap:10px;margin-top:10px;}
+  .q .ans button{flex:1;}
+  .q .ans button.sel{outline:2px solid var(--acc);background:#1f6feb33;}
+  .q.correct{border-color:var(--ok);}
+  .q.wrong{border-color:var(--bad);}
+  .pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;}
+  .true{background:rgba(63,185,80,.15);color:var(--ok);border:1px solid var(--ok);}
+  .false{background:rgba(248,81,73,.15);color:var(--bad);border:1px solid var(--bad);}
+  .reveal{margin-top:8px;font-size:13px;display:none;}
+  .reveal.show{display:block;}
+  .summary{border-radius:12px;padding:20px;margin:16px 0;font-size:16px;display:none;}
+  .summary.show{display:block;}
+  .summary.pass{background:rgba(63,185,80,.12);border:1px solid var(--ok);}
+  .summary.fail{background:rgba(248,81,73,.12);border:1px solid var(--bad);}
+
+  /* Закреплённая шапка */
+  .topbar{position:fixed;top:0;left:0;right:0;background:#0d1117f2;backdrop-filter:blur(4px);
+          padding:10px 20px;z-index:50;border-bottom:1px solid var(--line);}
+  .topbar .tline{max-width:840px;margin:0 auto;display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+  .meta{font-size:13px;color:#8b949e;margin-left:auto;text-align:right;line-height:1.4;}
+  .status{font-size:13px;font-weight:700;padding:5px 12px;border-radius:20px;border:1px solid var(--ok);
+          color:var(--ok);background:rgba(63,185,80,.12);white-space:nowrap;}
+  .status.bad{color:var(--bad);border-color:var(--bad);background:rgba(248,81,73,.12);}
+  .fswarn{max-width:840px;margin:6px auto 0;font-size:13px;color:var(--warn);}
+  .fswarn-block{font-size:13px;color:var(--warn);background:rgba(210,153,34,.10);
+                border:1px solid rgba(210,153,34,.4);border-radius:8px;padding:10px 14px;margin-bottom:14px;}
+
+  /* Закреплённая нижняя панель */
+  .bottombar{position:fixed;bottom:0;left:0;right:0;background:#0d1117f2;backdrop-filter:blur(4px);
+             padding:12px 20px;z-index:50;border-top:1px solid var(--line);}
+  .bottombar .bline{max-width:840px;margin:0 auto;display:flex;gap:14px;align-items:center;justify-content:flex-end;}
+  .bottombar .bres{margin-right:auto;font-size:14px;}
+
+  /* Отступы под фикс-панели */
+  #screen-test{padding-top:80px;padding-bottom:90px;}
+  #screen-cert{padding-top:30px;}
+
+  .cheat-flag{color:var(--bad);font-weight:700;}
+  .hidden{display:none!important;}
+
+  /* Сертификат */
+  .cert{background:var(--panel);border:2px solid var(--acc);border-radius:14px;padding:30px;text-align:center;}
+  .cert h2{color:var(--acc);font-size:26px;margin:0 0 6px;}
+  .cert .verdict{font-size:22px;font-weight:800;margin:18px 0;}
+  .cert .verdict.pass{color:var(--ok);}
+  .cert .verdict.fail{color:var(--bad);}
+  .cert table{width:100%;max-width:480px;margin:14px auto;border-collapse:collapse;font-size:15px;}
+  .cert td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;}
+  .cert td:last-child{text-align:right;font-weight:600;}
+
+  /* ===== Баннер Нексуса Надзора ===== */
+  .nexus{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg, rgba(255,123,41,.10), transparent);
+         border:1px solid rgba(255,123,41,.35);border-left:3px solid var(--combine);
+         border-radius:8px;padding:10px 14px;margin:0 0 18px;font-size:13px;color:#e6c9b3;}
+  .nexus b{color:var(--combine);letter-spacing:.5px;}
+  .nexus .dot{width:9px;height:9px;border-radius:50%;background:var(--combine);
+              box-shadow:0 0 8px var(--combine);animation:pulse 1.4s ease-in-out infinite;flex:none;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.3;transform:scale(.7);}}
+
+  /* пульс таймера при < 60 сек */
+  #testTimer.urgent{animation:warnblink .8s steps(2) infinite;border-color:var(--bad)!important;color:var(--bad)!important;background:rgba(248,81,73,.12)!important;}
+  @keyframes warnblink{50%{opacity:.4;}}
+
+  /* печатающийся заголовок сертификата */
+  .typed{border-right:2px solid var(--combine);white-space:nowrap;overflow:hidden;display:inline-block;}
+
+  /* форма идентификации */
+  .field{margin:14px 0;}
+  .field label{display:block;font-size:13px;color:#8b949e;margin-bottom:5px;}
+  .field input{width:100%;background:#0a0e14;color:var(--txt);border:1px solid var(--line);
+               border-radius:8px;padding:11px 13px;font-size:15px;letter-spacing:.5px;}
+  .field input:focus{outline:none;border-color:var(--combine);box-shadow:0 0 0 2px rgba(184,134,11,.25);}
+  .field .err{color:var(--bad);font-size:12px;margin-top:5px;display:none;}
+  .field.invalid .err{display:block;}
+  .field.invalid input{border-color:var(--bad);}
+  .idlogo{display:block;width:74px;height:74px;margin:0 auto 6px;}
+
+  /* ===== Экран загрузки ===== */
+  #loader{position:fixed;inset:0;z-index:300;background:#070a0f;display:flex;flex-direction:column;
+          align-items:center;justify-content:center;gap:18px;}
+  #loader.fade{animation:loaderOut .6s ease forwards;}
+  @keyframes loaderOut{to{opacity:0;visibility:hidden;}}
+  .loader-logo{width:120px;height:120px;animation:loaderPulse 1.6s ease-in-out infinite, spin 7s linear infinite;
+               filter:drop-shadow(0 0 18px rgba(184,134,11,.7));}
+  @keyframes loaderPulse{0%,100%{transform:scale(1);opacity:.85;}50%{transform:scale(1.08);opacity:1;}}
+  .loader-title{color:var(--combine);letter-spacing:3px;font-size:14px;font-weight:700;}
+  .loader-status{color:#8b949e;font-size:13px;letter-spacing:2px;min-width:160px;text-align:center;}
+  .loader-bar{width:240px;height:5px;background:#1a2230;border-radius:4px;overflow:hidden;}
+  .loader-bar-fill{height:100%;width:0;background:linear-gradient(90deg,var(--combine),#ffce8a);
+                   box-shadow:0 0 8px var(--combine);transition:width .25s ease;}
+
+  /* модалка подтверждения */
+  #confirmOverlay{position:fixed;inset:0;z-index:200;background:rgba(5,8,12,.7);backdrop-filter:blur(3px);
+                  display:flex;align-items:center;justify-content:center;animation:screenIn .25s ease both;}
+  #confirmBox{background:var(--panel);border:1px solid var(--combine);border-radius:14px;padding:26px;
+              max-width:420px;text-align:center;box-shadow:0 0 30px rgba(184,134,11,.25);}
+  #confirmBox h3{margin:0 0 8px;color:var(--combine);font-size:19px;}
+  #confirmBox .crow{display:flex;gap:12px;justify-content:center;margin-top:20px;}
+  #confirmBox button{flex:1;}
+</style>
+</head>
+<body>
+<div id="bgfx"></div>
+<div id="scan"></div>
+
+<!-- ===== ЭКРАН ЗАГРУЗКИ ===== -->
+<div id="loader">
+  <img src="Combine_main_symbol (1).png" alt="" class="loader-logo">
+  <div class="loader-title">НЕКСУС НАДЗОРА · СИТИ-17</div>
+  <div class="loader-status" id="loaderStatus">ЗАГРУЗКА</div>
+  <div class="loader-bar"><div class="loader-bar-fill" id="loaderFill"></div></div>
+</div>
+<div id="watermark">
+  <img src="Combine_main_symbol (1).png" alt="" aria-hidden="true">
+</div>
+
+<!-- ===== ЭКРАН 0: ИДЕНТИФИКАЦИЯ ===== -->
+<div class="wrap screen hidden" id="screen-auth" style="max-width:520px;">
+  <div class="card" style="margin-top:6vh;">
+    <img src="Combine_main_symbol (1).png" class="idlogo" alt="">
+    <h1 style="text-align:center;font-size:22px;border:none;padding:0;">ИДЕНТИФИКАЦИЯ ЛИЧНОСТИ</h1>
+    <div class="nexus" style="margin-top:14px;">
+      <span class="dot"></span>
+      <span>Для доступа к аттестации <b>НЕКСУС НАДЗОРА СИТИ-17</b> требует подтверждения личности.</span>
+    </div>
+
+    <div class="field" id="f-cid">
+      <label>CID-карта (только цифры)</label>
+      <input id="in-cid" inputmode="numeric" placeholder="Напр. 84321" maxlength="9" autocomplete="off">
+      <div class="err">Введите корректный CID (минимум 3 цифры).</div>
+    </div>
+
+    <div class="field" id="f-name">
+      <label>Имя и фамилия (латиницей)</label>
+      <input id="in-name" placeholder="Напр. John Freeman" autocomplete="off">
+      <div class="err">Введите имя и фамилию на английском (например John Freeman).</div>
+    </div>
+
+    <div class="row" style="justify-content:flex-end;">
+      <button class="primary" onclick="submitAuth()">➡ Продолжить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ЭКРАН 1: ПРЕВЬЮ + ПРАВИЛА ===== -->
+<div class="wrap screen hidden" id="screen-intro">
+  <h1>
+    <img src="Combine_main_symbol (1).png" class="combine-logo" style="width:30px;height:30px;margin-right:8px;" alt="">Тест на проверку знаний (10-103)
+  </h1>
+
+  <div class="nexus">
+    <span class="dot"></span>
+    <span>Сеанс контролируется и протоколируется <b>НЕКСУСОМ НАДЗОРА СИТИ-17</b>.
+    Все действия фиксируются.</span>
+  </div>
+
+  <div class="card">
+    <p>Это аттестационный тест для сотрудников СГО в формате <b>«правда / ложь»</b>.
+       Тест проверяет знание тен-кодов, статус-кодов, командных слов и устава.</p>
+
+    <h2>📋 Правила и соглашение</h2>
+    <div class="warnbox" style="background:rgba(210,153,34,.12);border:1px solid var(--warn);border-radius:10px;padding:12px 16px;color:var(--warn);font-size:14px;margin-bottom:14px;">
+      ⏳ На ознакомление с правилами даётся <b>10 минут</b>. Осталось: <b id="introTimer">10:00</b>.
+      По истечении времени доступ к тесту закрывается.
+    </div>
+    <ul class="rules">
+      <li>На каждый билет даётся <b>10 вопросов</b>. Лимит ошибок и время зависят от вашего ранга.</li>
+      <li><b>10 минут</b> даётся на ознакомление с правилами и <b>10 минут</b> — на прохождение самого теста. По истечении любого из лимитов доступ/тест автоматически закрываются.</li>
+      <li>Во время теста окно автоматически переходит в <b>полноэкранный режим</b>.</li>
+      <li class="danger">⛔ Списывание запрещено. Выход из полноэкранного режима, переключение вкладок/окон, попытка копирования или открытия меню фиксируются системой.</li>
+      <li class="danger">⛔ При обнаружении списывания результаты теста <b>аннулируются</b>, а тест считается <b>проваленным</b>.</li>
+      <li>Правильные ответы <b>не показываются сразу</b>. Результат вы увидите только после нажатия кнопки <b>«Завершить тест»</b>.</li>
+      <li>Изменить ответ можно до завершения теста.</li>
+    </ul>
+
+    <label class="agree">
+      <input type="checkbox" id="agree">
+      <span>Я ознакомлен(а) с правилами и соглашаюсь с тем, что при попытке списывания результаты будут аннулированы, а тест засчитан как непройденный.</span>
+    </label>
+
+    <div class="row">
+      <label>Ранг:
+        <select id="rank">
+          <option value="RCT" data-q="10" data-err="3" data-time="15">RCT — 3 ошибки / 15 сек</option>
+          <option value="PCU" data-q="10" data-err="2" data-time="10">PCU — 2 ошибки / 10 сек</option>
+          <option value="SU"  data-q="10" data-err="1" data-time="8">SU/OBS/OFC/INSP — 1 ошибка / 8 сек</option>
+          <option value="CMD" data-q="10" data-err="0" data-time="5">CMD — 0 ошибок / 5 сек</option>
+        </select>
+      </label>
+      <button class="primary" id="startBtn" disabled onclick="startTest()">▶ Начать тест</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ЭКРАН 2: ТЕСТ ===== -->
+<div class="hidden screen" id="screen-test">
+
+  <!-- закреплённая шапка -->
+  <div class="topbar">
+    <div class="tline">
+      <h1 style="border:none;padding:0;font-size:20px;margin:0;display:flex;align-items:center;gap:8px;">
+        <img src="Combine_main_symbol (1).png" class="combine-logo" style="width:24px;height:24px;" alt="">Тест 10-103</h1>
+      <div class="status" id="status">🟢 Тест проводится честно</div>
+      <div class="status" id="testTimer" style="border-color:var(--acc);color:var(--acc);background:rgba(88,166,255,.12);">⏳ 10:00</div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="fswarn-block">⚠ Не выходите из полноэкранного режима и не переключайте вкладки — это будет засчитано как списывание. <span style="color:var(--combine);">[Мониторинг: Нексус Надзора C-17]</span></div>
+    <div id="quiz"></div>
+  </div>
+
+  <!-- закреплённая нижняя панель -->
+  <div class="bottombar">
+    <div class="bline">
+      <div class="bres" id="bres" style="color:#8b949e;">Ответьте на вопросы и нажмите «Завершить тест».</div>
+      <button class="primary" id="finishBtn" onclick="confirmFinish()">✅ Завершить тест</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ЭКРАН 3: СЕРТИФИКАТ / ИТОГ ===== -->
+<div class="wrap hidden screen" id="screen-cert">
+  <div class="cert" id="certBody"></div>
+  <div style="height:40px;"></div>
+</div>
+
+<!-- ===== МОДАЛКА ПОДТВЕРЖДЕНИЯ ===== -->
+<div id="confirmOverlay" class="hidden">
+  <div id="confirmBox">
+    <h3>⚠ Завершить тест?</h3>
+    <p style="font-size:14px;color:var(--txt);margin:0;">После завершения изменить ответы будет нельзя.<br>Вы уверены, что хотите завершить тест?</p>
+    <div class="crow">
+      <button onclick="closeConfirm()">Отмена</button>
+      <button class="primary" onclick="closeConfirm(); finishTest('manual');">Да, завершить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const BANK = [
+  // Тен-коды
+  {t:"10-103 — это обозначение дефектного юнита / гражданина / боевой единицы.", a:true},
+  {t:"10-4 означает «Вас понял / так точно».", a:true},
+  {t:"10-2 означает «Никак нет / отрицательно».", a:true},
+  {t:"10-20 — это запрос местоположения.", a:true},
+  {t:"10-15 означает «Нарушитель задержан».", a:true},
+  {t:"10-97 означает «Прибыл на место».", a:true},
+  {t:"10-8 означает «Поступил на службу».", a:true},
+  {t:"10-7 означает «Ушёл со службы».", a:true},
+  {t:"11-99 — это запрос о помощи, сотрудник ранен.", a:true},
+  {t:"10-0 означает «Конец связи».", a:true},
+  {t:"10-9 означает «Повторите / повторяю».", a:true},
+  {t:"10-22 означает «Отменить / отмена».", a:true},
+  {t:"10-44 означает «Под обстрелом противника».", a:true},
+  {t:"10-98 означает «Поручение выполнено».", a:true},
+  {t:"10-103 означает «Прибыл на место».", a:false},
+  {t:"10-4 означает «Никак нет / отрицательно».", a:false},
+  {t:"10-20 означает «Ушёл со службы».", a:false},
+  {t:"11-99 означает «Конец связи».", a:false},
+  {t:"10-15 означает «Запрос местоположения».", a:false},
+  {t:"10-2 означает «Вас понял / так точно».", a:false},
+  {t:"10-19 — это возвращение в Нексус / Цитадель.", a:true},
+  {t:"10-39 — это запрос на оцепление места происшествия.", a:true},
+  // Статус-коды
+  {t:"КОД 1 (RED) — выносить приговор по усмотрению, тревога.", a:true},
+  {t:"КОД 2 (ORANGE) — оружие в руках, приготовиться к сдерживанию.", a:true},
+  {t:"КОД 3 (YELLOW) — опасность не подтверждена, ожидайте.", a:true},
+  {t:"КОД 4 (GREEN) — ситуация под контролем, отбой тревоге.", a:true},
+  {t:"КОД 100 означает «Всё чисто».", a:true},
+  {t:"КОД 12 — начать / вернуться к патрулированию.", a:true},
+  {t:"КОД 77 — возможно засада.", a:true},
+  {t:"КОД 5 — ведётся слежка.", a:true},
+  {t:"КОД 4N — подкрепления не требуются, доказательств преступления не найдено.", a:true},
+  {t:"КОД 1 (RED) означает «Ситуация под контролем, отбой тревоге».", a:false},
+  {t:"КОД 4 (GREEN) означает «Тревога, выносить приговор по усмотрению».", a:false},
+  {t:"КОД 100 означает «Возможно засада».", a:false},
+  {t:"КОД 3 (YELLOW) означает «Оружие в руках, приготовиться к сдерживанию».", a:false},
+  // Прочие коды
+  {t:"Код 187 — убийство.", a:true},
+  {t:"Код 211 — ограбление.", a:true},
+  {t:"Код 404 — нарушитель.", a:true},
+  {t:"Код 415 — нарушение общественного порядка.", a:true},
+  {t:"Код 505 — объект вооружён огнестрельным оружием.", a:true},
+  {t:"Код 505S — выстрелы.", a:true},
+  {t:"Код 594 — вандализм.", a:true},
+  {t:"Код 647Е — повстанцы, Сопротивление.", a:true},
+  {t:"Код 996 — взрыв.", a:true},
+  {t:"Код 996T — угроза взрыва.", a:true},
+  {t:"Код 390 — пьяница.", a:true},
+  {t:"Код 904 — самоубийство.", a:true},
+  {t:"Код 187 означает «Ограбление».", a:false},
+  {t:"Код 404 означает «Убийство».", a:false},
+  {t:"Код 996 означает «Самоубийство».", a:false},
+  {t:"Код 211 означает «Вандализм».", a:false},
+  // Командные слова / протоколы
+  {t:"ИЗОЛИРОВАТЬ — задержать, доставить в карцер.", a:true},
+  {t:"ОКРУЖИТЬ — окружить цель.", a:true},
+  {t:"УСМИРИТЬ — подавить, заставить подчиняться.", a:true},
+  {t:"СТЕРИЛИЗОВАТЬ — промыть мозг и подменить память, очистив её.", a:true},
+  {t:"МЕЧ — уничтожить, агрессивное нападение.", a:true},
+  {t:"ЩИТ — защита определённой позиции, человека.", a:true},
+  {t:"ЗАДЕРЖАТЬ — задержать цель, без ликвидации.", a:true},
+  {t:"ОТСЕЧЬ — произвести ампутацию (ликвидацию) цели.", a:true},
+  {t:"ОБНУЛИТЬ — уничтожить всеми возможными способами; ампутировать.", a:true},
+  {t:"ПОЛНОЧЬ — во время боя полное радиомолчание.", a:true},
+  {t:"ДОПРОСИТЬ — произвести допрос.", a:true},
+  {t:"ОГЛАСИТЬ — придать приговор огласке, объявить о приговоре общественности.", a:true},
+  {t:"ИСПОЛНИТЬ — привести приговор в исполнение.", a:true},
+  {t:"МЕЧ означает «Защита определённой позиции».", a:false},
+  {t:"ЩИТ означает «Уничтожить цель, агрессивное нападение».", a:false},
+  {t:"СТЕРИЛИЗОВАТЬ означает «Задержать цель без ликвидации».", a:false},
+  {t:"ОТСЕЧЬ означает «Начать патрулирование».", a:false},
+  // Коды и устав
+  {t:"При активации любого кода должна быть указана причина в системном окне.", a:true},
+  {t:"Максимально разрешённая длительность Красного кода — 24 минуты реального времени.", a:true},
+  {t:"Максимально разрешённая длительность Жёлтого кода — 10 минут реального времени.", a:true},
+  {t:"Во время военного положения (КК) жители города должны укрыться в помещении в течение 1 минуты.", a:true},
+  {t:"При желтом коде нужно проследовать в свою недвижимость и не покидать её.", a:true},
+  {t:"Во время комендантского часа по улицам могут гулять только лоялисты и глава ГСР.", a:true},
+  {t:"Обыскивать жилые помещения без причины можно только во время жёлтого кода.", a:true},
+  {t:"Грабить в Анти-НЛР зоне во время Красного кода разрешено.", a:false},
+  {t:"Максимально разрешённая длительность Жёлтого кода — 24 минуты.", a:false},
+  {t:"Во время комендантского часа по улицам может гулять любой гражданский.", a:false},
+  {t:"PCU 01 может дать приказ на ампутацию юнита младшего по званию.", a:false},
+  {t:"Вы можете оскорблять сотрудников ГО младших по званию, если устав не запрещает.", a:false},
+];
+
+let current = [];
+let testActive = false;
+let cheated = false;
+let cheatReason = "";
+let result = null; // итог теста для сертификата
+let introTime = false; // время на правила истекло
+
+const INTRO_LIMIT = 10*60; // 10 минут на ознакомление
+const TEST_LIMIT  = 10*60; // 10 минут на тест
+let introTimerId=null, testTimerId=null;
+let testStartMs=0;
+
+function fmt(s){ const m=Math.floor(s/60); const ss=s%60; return m+':'+String(ss).padStart(2,'0'); }
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+
+/* ===== Звук в стиле Combine-интерфейса (WebAudio, без файлов) ===== */
+let actx=null;
+function beep(freq=440, dur=.09, type='square', vol=.05){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type; o.frequency.value=freq;
+    o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(vol, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001, actx.currentTime+dur);
+    o.start(); o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+const sfx = {
+  click: ()=>beep(620,.05,'square',.04),
+  ok:    ()=>{beep(660,.07);setTimeout(()=>beep(990,.1),70);},
+  bad:   ()=>{beep(200,.18,'sawtooth',.06);},
+  trans: ()=>{beep(420,.06,'triangle',.04);setTimeout(()=>beep(560,.07,'triangle',.04),60);}
+};
+
+/* ===== Плавный переход между экранами ===== */
+function switchScreen(fromId, toId, after){
+  sfx.trans();
+  const from=document.getElementById(fromId), to=document.getElementById(toId);
+  if(from && !from.classList.contains('hidden')){
+    from.classList.add('out');
+    setTimeout(()=>{
+      from.classList.add('hidden'); from.classList.remove('out');
+      to.classList.remove('hidden');
+      to.classList.remove('screen'); void to.offsetWidth; to.classList.add('screen'); // рестарт анимации
+      window.scrollTo(0,0);
+      if(after) after();
+    },350);
+  } else {
+    to.classList.remove('hidden');
+    to.classList.remove('screen'); void to.offsetWidth; to.classList.add('screen');
+    window.scrollTo(0,0);
+    if(after) after();
+  }
+}
+
+document.getElementById('agree').addEventListener('change', e=>{
+  document.getElementById('startBtn').disabled = !e.target.checked || introTime;
+});
+
+// ===== Идентификация =====
+let identity = {cid:'', name:''};
+function submitAuth(){
+  const cidEl=document.getElementById('in-cid'), nameEl=document.getElementById('in-name');
+  const fCid=document.getElementById('f-cid'), fName=document.getElementById('f-name');
+  const cid = cidEl.value.trim();
+  const name = nameEl.value.trim().replace(/\s+/g,' ');
+  let ok=true;
+  // CID: только цифры, минимум 3
+  if(!/^\d{3,9}$/.test(cid)){ fCid.classList.add('invalid'); ok=false; } else fCid.classList.remove('invalid');
+  // Имя: латиница, минимум 2 слова
+  if(!/^[A-Za-z]+(?:[ '-][A-Za-z]+)+$/.test(name)){ fName.classList.add('invalid'); ok=false; } else fName.classList.remove('invalid');
+  if(!ok){ sfx.bad(); return; }
+
+  identity.cid = cid;
+  identity.name = name.replace(/\b\w/g, c=>c.toUpperCase());
+  switchScreen('screen-auth','screen-intro', startIntroTimer);
+}
+
+// Таймер ознакомления с правилами (запускается после идентификации)
+function startIntroTimer(){
+  let left = INTRO_LIMIT;
+  document.getElementById('introTimer').textContent = fmt(left);
+  introTimerId = setInterval(()=>{
+    left--;
+    document.getElementById('introTimer').textContent = fmt(Math.max(0,left));
+    if(left<=0){
+      clearInterval(introTimerId);
+      introTime = true;
+      document.getElementById('startBtn').disabled = true;
+      document.getElementById('introTimer').textContent = 'время вышло';
+      const wb=document.querySelector('#screen-intro .warnbox');
+      if(wb) wb.innerHTML = '<span style="color:var(--bad);font-weight:700;">⛔ Время на ознакомление истекло. Доступ к тесту закрыт. Перезагрузите страницу, чтобы попробовать снова.</span>';
+    }
+  },1000);
+}
+
+async function startTest(){
+  if(!document.getElementById('agree').checked || introTime) return;
+  clearInterval(introTimerId);
+  const sel = document.getElementById('rank');
+  const o = sel.options[sel.selectedIndex];
+  const n = +o.dataset.q;
+  current = shuffle([...BANK]).slice(0, n).map(q=>({...q, user:null}));
+
+  document.getElementById('meta').innerHTML =
+    `Ранг: <b>${o.value}</b><br>Вопросов: <b>${n}</b> · Лимит ошибок: <b>${o.dataset.err}</b>`;
+
+  const quiz = document.getElementById('quiz');
+  quiz.innerHTML = '';
+  current.forEach((q,i)=>{
+    const d = document.createElement('div');
+    d.className='q'; d.id='q'+i;
+    d.innerHTML = `
+      <div><span class="num">${i+1}.</span>${q.t}</div>
+      <div class="ans">
+        <button id="q${i}t" onclick="pick(${i},true)">✅ Правда</button>
+        <button id="q${i}f" onclick="pick(${i},false)">❌ Ложь</button>
+      </div>
+      <div class="reveal" id="r${i}"></div>`;
+    quiz.appendChild(d);
+  });
+
+  document.getElementById('finishBtn').classList.remove('hidden');
+  setStatus(false);
+
+  switchScreen('screen-intro','screen-test', ()=>{
+    testActive=true; cheated=false; cheatReason="";
+    testStartMs = Date.now();
+
+    // Таймер прохождения теста
+    const tt=document.getElementById('testTimer');
+    let left = TEST_LIMIT;
+    tt.classList.remove('urgent');
+    tt.textContent = '⏳ '+fmt(left);
+    testTimerId = setInterval(()=>{
+      if(!testActive){ clearInterval(testTimerId); return; }
+      left--;
+      tt.textContent = '⏳ '+fmt(Math.max(0,left));
+      if(left<=60) tt.classList.add('urgent');
+      if(left<=0){ clearInterval(testTimerId); finishTest('timeout'); }
+    },1000);
+
+    document.documentElement.requestFullscreen?.().catch(()=>{});
+  });
+}
+
+function setStatus(bad){
+  const s=document.getElementById('status');
+  if(bad){ s.className='status bad'; s.textContent='🔴 Зафиксировано нарушение'; }
+  else   { s.className='status';     s.textContent='🟢 Тест проводится честно'; }
+}
+
+function pick(i, val){
+  if(!testActive) return;
+  sfx.click();
+  current[i].user = val;
+  document.getElementById('q'+i+'t').classList.toggle('sel', val===true);
+  document.getElementById('q'+i+'f').classList.toggle('sel', val===false);
+}
+
+function confirmFinish(){
+  if(!testActive) return;
+  sfx.click();
+  document.getElementById('confirmOverlay').classList.remove('hidden');
+}
+function closeConfirm(){
+  document.getElementById('confirmOverlay').classList.add('hidden');
+}
+
+function finishTest(reason){
+  if(!testActive) return;
+  testActive=false;
+  clearInterval(testTimerId);
+  if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+
+  const sel = document.getElementById('rank');
+  const o = sel.options[sel.selectedIndex];
+  const limit = +o.dataset.err;
+
+  let wrong=0, unanswered=0;
+  current.forEach((q,i)=>{
+    const ok = q.user===q.a;
+    if(q.user===null){ unanswered++; }
+    if(!ok) wrong++;
+  });
+
+  const total = current.length;
+  const correct = total - wrong;
+  const timeout = reason==='timeout';
+  const pass = !cheated && !timeout && wrong <= limit;
+  const spent = Math.max(0, Math.round((Date.now()-testStartMs)/1000));
+  result = { rank:o.value, total, correct, wrong, unanswered, limit, pass,
+             cheated, cheatReason, timeout, spent,
+             date:new Date().toLocaleString('ru-RU') };
+
+  // Любое завершение ведёт сразу на экран сертификата
+  showCert();
+}
+
+function showCert(){
+  if(!result) return;
+  const r=result;
+  // причина результата
+  let reason;
+  if(r.cheated) reason = 'нарушение правил (списывание): '+r.cheatReason;
+  else if(r.timeout) reason = 'истекло время на прохождение теста (10 минут)';
+  else if(!r.pass) reason = 'превышен лимит ошибок ('+r.wrong+' из '+r.limit+')';
+  else reason = 'все требования выполнены';
+
+  const v = r.cheated ? {cls:'fail', txt:'⛔ ТЕСТ НЕ СДАН — РЕЗУЛЬТАТ АННУЛИРОВАН'}
+          : r.timeout ? {cls:'fail', txt:'⛔ ТЕСТ НЕ СДАН — ВРЕМЯ ИСТЕКЛО'}
+          : r.pass    ? {cls:'pass', txt:'✅ ТЕСТ СДАН'}
+                      : {cls:'fail', txt:'❌ ТЕСТ НЕ СДАН (10-103)'};
+
+  const logo = `<img src="Combine_main_symbol (1).png" class="combine-logo" style="width:56px;height:56px;margin-bottom:6px;" alt="">`;
+
+  document.getElementById('certBody').innerHTML = `
+    ${logo}
+    <h2><span class="typed" id="typedTitle"></span></h2>
+    <div style="color:var(--combine);font-size:12px;letter-spacing:1px;margin-bottom:4px;">НЕКСУС НАДЗОРА · СИТИ-17</div>
+    <div style="color:#8b949e;font-size:13px;">Служба Гражданской Обороны · аттестация</div>
+    <div class="verdict ${v.cls}">${v.txt}</div>
+    <div style="font-size:15px;margin:-6px 0 10px;">Причина: <b>${reason}</b></div>
+    <table>
+      <tr><td>Имя сотрудника</td><td>${identity.name}</td></tr>
+      <tr><td>CID-карта</td><td>${identity.cid}</td></tr>
+      <tr><td>Ранг</td><td>${r.rank}</td></tr>
+      <tr><td>Правильных ответов</td><td>${r.correct} из ${r.total}</td></tr>
+      <tr><td>Ошибок</td><td>${r.wrong}</td></tr>
+      <tr><td>Без ответа</td><td>${r.unanswered}</td></tr>
+      <tr><td>Лимит ошибок</td><td>${r.limit}</td></tr>
+      <tr><td>Затрачено времени</td><td>${fmt(r.spent)}</td></tr>
+      <tr><td>Честность</td><td>${r.cheated ? '🔴 нарушена ('+r.cheatReason+')' : '🟢 соблюдена'}</td></tr>
+      <tr><td>Дата и время</td><td>${r.date}</td></tr>
+      <tr><td>Контроль</td><td>Нексус Надзора C-17</td></tr>
+    </table>
+    <div style="color:#8b949e;font-size:12px;margin-top:14px;">Эти данные будут внесены в сертификат.</div>`;
+
+  switchScreen('screen-test','screen-cert', ()=>{
+    typeText(document.getElementById('typedTitle'), '📜 ИТОГ ПРОВЕРКИ НА 10-103');
+    setTimeout(()=> r.pass ? sfx.ok() : sfx.bad(), 400);
+  });
+}
+
+function typeText(el, text){
+  if(!el) return;
+  let i=0;
+  el.textContent='';
+  const id=setInterval(()=>{
+    el.textContent = text.slice(0, ++i);
+    if(i>=text.length){ clearInterval(id); el.style.borderRight='none'; }
+  },45);
+}
+
+// ===== АНТИ-СПИСЫВАНИЕ =====
+function flagCheat(reason){
+  if(!testActive || cheated) return;
+  cheated = true;
+  cheatReason = reason;
+  setStatus(true);
+  // Сразу завершаем тест и выкидываем на экран сертификата
+  finishTest('cheat');
+}
+
+document.addEventListener('fullscreenchange', ()=>{
+  if(testActive && !document.fullscreenElement) flagCheat('выход из полноэкранного режима');
+});
+document.addEventListener('visibilitychange', ()=>{
+  if(testActive && document.hidden) flagCheat('переключение вкладки / сворачивание окна');
+});
+window.addEventListener('blur', ()=>{
+  if(testActive) flagCheat('переключение на другое окно');
+});
+document.addEventListener('contextmenu', e=>{ if(testActive){ e.preventDefault(); flagCheat('попытка открыть контекстное меню'); }});
+document.addEventListener('copy', e=>{ if(testActive){ e.preventDefault(); flagCheat('попытка копирования'); }});
+document.addEventListener('keydown', e=>{
+  if(!testActive) return;
+  const k=e.key.toLowerCase();
+  // блок DevTools, копирования, сохранения, печати, поиска
+  if(e.key==='F12' || (e.ctrlKey&&e.shiftKey&&(k==='i'||k==='j'||k==='c')) ||
+     (e.ctrlKey&&['c','x','s','p','u','f'].includes(k))){
+    e.preventDefault();
+    flagCheat('использование запрещённой комбинации клавиш');
+  }
+});
+
+// ===== ЭКРАН ЗАГРУЗКИ (случайно 2–4 секунды) =====
+(function runLoader(){
+  const fill = document.getElementById('loaderFill');
+  const statusEl = document.getElementById('loaderStatus');
+  const dur = 2000 + Math.random()*2000; // 2–4 сек
+  const start = Date.now();
+  let dots = 0;
+  const dotsId = setInterval(()=>{ dots=(dots+1)%4; statusEl.textContent='ЗАГРУЗКА'+'.'.repeat(dots); },350);
+  const progId = setInterval(()=>{
+    const p = Math.min(100, (Date.now()-start)/dur*100);
+    fill.style.width = p.toFixed(0)+'%';
+    if(p>=100) clearInterval(progId);
+  },60);
+  setTimeout(()=>{
+    clearInterval(dotsId); clearInterval(progId);
+    fill.style.width='100%';
+    statusEl.textContent='ДОСТУП РАЗРЕШЁН';
+    statusEl.style.color='var(--ok)';
+    try{ const a=new (window.AudioContext||window.webkitAudioContext)(); /* прогрев */ }catch(e){}
+    setTimeout(()=>{
+      const loader=document.getElementById('loader');
+      loader.classList.add('fade');
+      setTimeout(()=>{
+        loader.style.display='none';
+        document.getElementById('screen-auth').classList.remove('hidden');
+        document.getElementById('screen-auth').classList.remove('screen');
+        void document.getElementById('screen-auth').offsetWidth;
+        document.getElementById('screen-auth').classList.add('screen');
+      },600);
+    },500);
+  }, dur);
+})();
+</script>
+</body>
+</html>
