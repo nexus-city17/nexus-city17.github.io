@@ -968,8 +968,9 @@ function showCert(){
       <tr><td>Честность</td><td>${r.cheated ? '🔴 нарушена ('+r.cheatReason+')' : '🟢 соблюдена'}</td></tr>
       <tr><td>Дата и время</td><td>${r.date}</td></tr>
       <tr><td>Контроль</td><td>Нексус Надзора C-17</td></tr>
+      <tr><td>Номер сессии</td><td style="font-size:11px;letter-spacing:.5px;word-break:break-all;color:#8b949e;">${approvalToken || '—'}</td></tr>
     </table>
-    <div style="color:#8b949e;font-size:12px;margin-top:14px;">Эти данные будут внесены в сертификат.</div>`;
+    <div style="color:#8b949e;font-size:12px;margin-top:14px;">Эти данные будут внесены в сертификат. Номер сессии понадобится при апелляции.</div>`;
 
   buildPrintArea(r, v, reason);
 
@@ -1004,6 +1005,7 @@ function buildPrintArea(r, v, reason){
       <tr><td>Честность</td><td>${r.cheated ? 'нарушена ('+r.cheatReason+')' : 'соблюдена'}</td></tr>
       <tr><td>Дата и время</td><td>${r.date}</td></tr>
       <tr><td>Контроль</td><td>Нексус Надзора C-17</td></tr>
+      <tr><td>Номер сессии</td><td style="font-size:9pt;letter-spacing:.5px;word-break:break-all;">${approvalToken || '—'}</td></tr>
     </table>
 
     <h2>РЕГЛАМЕНТ ПРОВЕРКИ НА 10-103</h2>
