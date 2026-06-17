@@ -340,6 +340,18 @@
   </div>
 </div>
 
+<!-- ===== ЭКРАН 2.5: ТЕСТ ЗАВЕРШЁН ===== -->
+<div class="wrap screen hidden" id="screen-done" style="max-width:520px;">
+  <div class="card" style="margin-top:10vh;text-align:center;">
+    <img src="Combine_main_symbol (1).png" class="idlogo" alt="">
+    <h1 style="text-align:center;font-size:22px;border:none;padding:0;margin-bottom:10px;">ТЕСТ ЗАВЕРШЁН</h1>
+    <p id="doneMsg" style="color:#8b949e;font-size:14px;margin:0 0 20px;">Проверка на 10-103 завершена. Результат зафиксирован.</p>
+    <div class="row" style="justify-content:center;">
+      <button class="primary" onclick="showCert()">📜 Посмотреть результат</button>
+    </div>
+  </div>
+</div>
+
 <!-- ===== ЭКРАН 3: СЕРТИФИКАТ / ИТОГ ===== -->
 <div class="wrap hidden screen" id="screen-cert">
   <div class="cert" id="certBody"></div>
@@ -907,8 +919,14 @@ function finishTest(reason){
 
   sendResult();   // автоотправка итога оператору (если включено)
 
-  // Любое завершение ведёт сразу на экран сертификата
-  showCert();
+  // Промежуточный экран «Тест завершён» с разной формулировкой причины
+  const dm = document.getElementById('doneMsg');
+  if(dm){
+    if(result.cheated)      dm.innerHTML = 'Тест прерван из-за нарушения правил (списывание). Результат зафиксирован.';
+    else if(result.timeout) dm.innerHTML = 'Время на прохождение теста истекло. Результат зафиксирован.';
+    else                    dm.innerHTML = 'Проверка на 10-103 завершена. Результат зафиксирован.';
+  }
+  switchScreen('screen-test','screen-done');
 }
 
 function showCert(){
@@ -953,7 +971,8 @@ function showCert(){
 
   buildPrintArea(r, v, reason);
 
-  switchScreen('screen-test','screen-cert', ()=>{
+  const fromScr = !document.getElementById('screen-done').classList.contains('hidden') ? 'screen-done' : 'screen-test';
+  switchScreen(fromScr,'screen-cert', ()=>{
     typeText(document.getElementById('typedTitle'), '📜 ИТОГ ПРОВЕРКИ НА 10-103');
     setTimeout(()=> r.pass ? sfx.ok() : sfx.bad(), 400);
   });
